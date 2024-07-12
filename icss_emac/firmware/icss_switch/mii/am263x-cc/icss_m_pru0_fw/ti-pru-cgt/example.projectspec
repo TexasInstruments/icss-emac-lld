@@ -11,7 +11,7 @@
 
     <project
         title="Switch"
-        name = "switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt"
+        name = "switch_am263x-cc_icss_m_pru0_fw_ti-pru-cgt"
         products="com.ti.MCU_PLUS_SDK_AMXXX"
         configurations="
             Release,
@@ -21,7 +21,7 @@
         toolChain="TI"
         cgtVersion="2.3.3"
         device="AM263x_CC"
-        deviceCore="ICSSM_PRU_1"
+        deviceCore="ICSSM_PRU_0"
         ignoreDefaultDeviceSettings="true"
         ignoreDefaultCCSSettings="true"
         endianness="little"
@@ -39,8 +39,8 @@
             -I${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/firmware/icss_switch
             -I${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/firmware/source
             -I${MCU_PLUS_SDK_PATH}/test/unity/
-            -DPRU1
-            -DSLICE1
+            -DPRU0
+            -DSLICE0
             -v4
             -al
             -ax

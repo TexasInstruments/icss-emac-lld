@@ -52,20 +52,20 @@ vpath %.cmd $(FILES_PATH)
 
 # Add inputs and outputs from these tool invocations to the build variables
 EXE_OUTPUTS += \
-switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.out \
+switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.out \
 
 EXE_OUTPUTS__QUOTED += \
-"switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.out" \
+"switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.out" \
 
 BIN_OUTPUTS += \
-switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.hex \
+switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.hex \
 
 BIN_OUTPUTS__QUOTED += \
-"switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.hex" \
+"switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.hex" \
 
 # All Target
 all: $(OBJS) $(CMD_SRCS)
-	@$(MAKE) --no-print-directory -Onone "switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.out"
+	@$(MAKE) --no-print-directory -Onone "switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.out"
 
 # Each subdirectory must supply rules for building sources it contributes
 $(OBJDIR)/%.obj %.obj: %.asm
@@ -76,10 +76,10 @@ $(OBJDIR)/%.obj %.obj: %.asm
 	@echo ' '
 
 # Tool invocations
-switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.out: $(OBJS) $(CMD_SRCS)
+switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.out: $(OBJS) $(CMD_SRCS)
 	@echo 'Building target: "$@"'
 	@echo 'Invoking: PRU Linker'
-	"$(CGT_TI_PRU_PATH)/bin/clpru" -DPRU1 -DSLICE1 -v4 -al -ax --silicon_version=4 --diag_suppress=10063 --display_error_number --code_address_listing_unit=word -DTX_L2_ENABLED -DMII_TX_PIN_SWAP -v3 -g --diag_wrap=off --diag_warning=225 --hardware_mac=on --preproc_with_compile -DICSS_REV2 -DPRU -DHALF_DUPLEX_ENABLED -DICSS_SWITCH_BUILD -DTWO_PORT_CFG -DPTP --define=SOC_AM263X  --define=_DEBUG_=1 -g --diag_warning=225 --diag_wrap=off --display_error_number --endian=little -z -m"switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.map" --disable_auto_rts   --diag_wrap=off --display_error_number --warn_sections --xml_link_info="switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt_linkInfo.xml" --disable_auto_rts -i${CG_TOOL_ROOT}/lib -i${CG_TOOL_ROOT}/include --stack_size=0 --heap_size=0 --disable_auto_rts -g --diag_wrap=off --diag_warning=225 --reread_libs --warn_sections --entry_point=micro_scheduler  --rom_model -o "switch_am263x-cc_icssm-pru1_fw_ti-pru-cgt.out" $^
+	"$(CGT_TI_PRU_PATH)/bin/clpru" -DPRU1 -DSLICE1 -v4 -al -ax --silicon_version=4 --diag_suppress=10063 --display_error_number --code_address_listing_unit=word -DTX_L2_ENABLED -DMII_TX_PIN_SWAP -v3 -g --diag_wrap=off --diag_warning=225 --hardware_mac=on --preproc_with_compile -DICSS_REV2 -DPRU -DHALF_DUPLEX_ENABLED -DICSS_SWITCH_BUILD -DTWO_PORT_CFG -DPTP --define=SOC_AM263X  --define=_DEBUG_=1 -g --diag_warning=225 --diag_wrap=off --display_error_number --endian=little -z -m"switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.map" --disable_auto_rts   --diag_wrap=off --display_error_number --warn_sections --xml_link_info="switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt_linkInfo.xml" --disable_auto_rts -i${CG_TOOL_ROOT}/lib -i${CG_TOOL_ROOT}/include --stack_size=0 --heap_size=0 --disable_auto_rts -g --diag_wrap=off --diag_warning=225 --reread_libs --warn_sections --entry_point=micro_scheduler  --rom_model -o "switch_am263x-cc_icss_m_pru1_fw_ti-pru-cgt.out" $^
 	@echo 'Finished building target: "$@"'
 	@echo ' '
 	@$(MAKE) --no-print-directory post-build

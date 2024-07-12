@@ -52,20 +52,20 @@ vpath %.cmd $(FILES_PATH)
 
 # Add inputs and outputs from these tool invocations to the build variables
 EXE_OUTPUTS += \
-dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.out \
+dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.out \
 
 EXE_OUTPUTS__QUOTED += \
-"dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.out" \
+"dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.out" \
 
 BIN_OUTPUTS += \
-dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.hex \
+dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.hex \
 
 BIN_OUTPUTS__QUOTED += \
-"dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.hex" \
+"dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.hex" \
 
 # All Target
 all: $(OBJS) $(CMD_SRCS)
-	@$(MAKE) --no-print-directory -Onone "dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.out"
+	@$(MAKE) --no-print-directory -Onone "dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.out"
 
 # Each subdirectory must supply rules for building sources it contributes
 $(OBJDIR)/%.obj %.obj: %.asm
@@ -76,10 +76,10 @@ $(OBJDIR)/%.obj %.obj: %.asm
 	@echo ' '
 
 # Tool invocations
-dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.out: $(OBJS) $(CMD_SRCS)
+dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.out: $(OBJS) $(CMD_SRCS)
 	@echo 'Building target: "$@"'
 	@echo 'Invoking: PRU Linker'
-	"$(CGT_TI_PRU_PATH)/bin/clpru" -DPRU0 -DSLICE0 -v4 -al -ax --silicon_version=4 --diag_suppress=10063 --display_error_number --code_address_listing_unit=word -DTX_L2_ENABLED -DMII_TX_PIN_SWAP -v3 -g --diag_wrap=off --diag_warning=225 --hardware_mac=on --preproc_with_compile -DICSS_REV2 -DPRU -DTTS -DHALF_DUPLEX_ENABLED -DICSS_DUAL_EMAC_BUILD -DPTP --define=SOC_AM263X  --define=_DEBUG_=1 -g --diag_warning=225 --diag_wrap=off --display_error_number --endian=little -z -m"dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.map" --disable_auto_rts   --diag_wrap=off --display_error_number --warn_sections --xml_link_info="dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt_linkInfo.xml" --disable_auto_rts -i${CG_TOOL_ROOT}/lib -i${CG_TOOL_ROOT}/include --stack_size=0 --heap_size=0 --disable_auto_rts -g --diag_wrap=off --diag_warning=225 --reread_libs --warn_sections --entry_point=micro_scheduler  --rom_model -o "dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.out" $^
+	"$(CGT_TI_PRU_PATH)/bin/clpru" -DPRU0 -DSLICE0 -v4 -al -ax --silicon_version=4 --diag_suppress=10063 --display_error_number --code_address_listing_unit=word -DTX_L2_ENABLED -DMII_TX_PIN_SWAP -v3 -g --diag_wrap=off --diag_warning=225 --hardware_mac=on --preproc_with_compile -DICSS_REV2 -DPRU -DTTS -DHALF_DUPLEX_ENABLED -DICSS_DUAL_EMAC_BUILD -DPTP --define=SOC_AM263X  --define=_DEBUG_=1 -g --diag_warning=225 --diag_wrap=off --display_error_number --endian=little -z -m"dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.map" --disable_auto_rts   --diag_wrap=off --display_error_number --warn_sections --xml_link_info="dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt_linkInfo.xml" --disable_auto_rts -i${CG_TOOL_ROOT}/lib -i${CG_TOOL_ROOT}/include --stack_size=0 --heap_size=0 --disable_auto_rts -g --diag_wrap=off --diag_warning=225 --reread_libs --warn_sections --entry_point=micro_scheduler  --rom_model -o "dual_emac_am263x-cc_icss_m_pru0_fw_ti-pru-cgt.out" $^
 	@echo 'Finished building target: "$@"'
 	@echo ' '
 	@$(MAKE) --no-print-directory post-build
@@ -93,9 +93,9 @@ clean:
 	-@echo ' '
 
 post-build:
-		-$(CG_TOOL_ROOT)/bin/hexpru ${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/firmware/icss_dual_emac/mii/icss_emac_hexpru.cmd dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.out
-		-${MCU_PLUS_SDK_PATH}/tools/bin2header/bin2header.exe dual_emac_am263x-cc_icssm-pru0_fw_ti-pru-cgt.b00 PRU0_bin.h PRU0_b00 4
-		-cp PRU0_bin.h ${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/firmware/icss_dual_emac/mii
+		-$(CG_TOOL_ROOT)/bin/hexpru ${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/firmware/icss_dual_emac/mii/icss_emac_hexpru.cmd dual_emac_am263x-cc_icssm-pru1_fw_ti-pru-cgt.out
+		-${MCU_PLUS_SDK_PATH}/tools/bin2header/bin2header.exe dual_emac_am263x-cc_icssm-pru1_fw_ti-pru-cgt.b00 PRU1_bin.h PRU1_b00 4
+		-cp PRU1_bin.h ${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/firmware/icss_dual_emac/mii
 	-@echo ' '
 
 .PHONY: all clean
