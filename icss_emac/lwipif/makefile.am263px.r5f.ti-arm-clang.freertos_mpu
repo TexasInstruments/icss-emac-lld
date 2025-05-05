@@ -10,7 +10,7 @@ AR=$(CGT_TI_ARM_CLANG_PATH)/bin/tiarmar
 PROFILE?=release
 ConfigName:=$(PROFILE)
 
-LIBNAME:=icss_emac_lwip_if.am261x.r5f.ti-arm-clang.$(PROFILE).lib
+LIBNAME:=icss_emac_lwip_if.am263px.r5f.ti-arm-clang.freertos_mpu.$(PROFILE).lib
 
 FILES_common := \
     lwip2icss_emac.c \
@@ -28,15 +28,18 @@ INCLUDES_common := \
     -I${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/lwipif/inc \
     -I${MCU_PLUS_SDK_PATH}/source/kernel/freertos/FreeRTOS-Kernel/include \
     -I${MCU_PLUS_SDK_PATH}/source/kernel/freertos/portable/TI_ARM_CLANG/ARM_CR5F \
-    -I${MCU_PLUS_SDK_PATH}/source/kernel/freertos/config/am261x/r5f \
-    -I${MCU_PLUS_SDK_PATH}/source/networking/lwip/lwip-config/am261x/icss_emac \
+    -I${MCU_PLUS_SDK_PATH}/source/kernel/freertos/config/am263px/r5f \
+    -I${MCU_PLUS_SDK_PATH}/source/networking/lwip/lwip-config/am263px/icss_emac \
     -I${MCU_PLUS_SDK_PATH}/source/networking/lwip/lwip-port/freertos/include \
     -I${MCU_PLUS_SDK_PATH}/source/networking/lwip/lwip-port/include \
     -I${MCU_PLUS_SDK_PATH}/source/networking/lwip/lwip-stack/src/include \
     -I${MCU_PLUS_SDK_PATH}/source/networking/lwip/lwip-stack/contrib/ports/freertos/include \
+    -I${MCU_PLUS_SDK_PATH}/source/kernel/freertos/portable/TI_ARM_CLANG/ARM_CR5F_MPU \
+    -I${MCU_PLUS_SDK_PATH}/source/kernel/freertos/config/am263px/r5f_mpu \
 
 DEFINES_common := \
-    -DSOC_AM261X \
+    -DSOC_AM263PX \
+    -DOS_FREERTOS_MPU \
 
 CFLAGS_common := \
     -mcpu=cortex-r5 \
@@ -88,7 +91,7 @@ INCLUDES := $(INCLUDES_common) $(INCLUDE_$(PROFILE))
 ARFLAGS := $(ARFLAGS_common) $(ARFLAGS_$(PROFILE))
 
 LIBDIR := lib
-OBJDIR := obj/am261x/ti-arm-clang/$(PROFILE)/r5f/icss_emac_lwip_if/
+OBJDIR := obj/am263px/ti-arm-clang/$(PROFILE)/r5f/icss_emac_lwip_if/freertos_mpu/
 OBJS := $(FILES:%.c=%.obj)
 OBJS += $(ASMFILES:%.S=%.obj)
 DEPS := $(FILES:%.c=%.d)

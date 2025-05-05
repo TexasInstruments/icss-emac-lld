@@ -10,7 +10,7 @@ AR=$(CGT_TI_ARM_CLANG_PATH)/bin/tiarmar
 PROFILE?=release
 ConfigName:=$(PROFILE)
 
-LIBNAME:=icss_emac_lwip_if.am64x.r5f.ti-arm-clang.$(PROFILE).lib
+LIBNAME:=icss_emac_lwip_if.am64x.r5f.ti-arm-clang.nortos.$(PROFILE).lib
 
 FILES_common := \
     lwip2icss_emac.c \
@@ -36,6 +36,7 @@ INCLUDES_common := \
 DEFINES_common := \
     -DSOC_AM64X \
     -DBUILD_PRP \
+    -DOS_NORTOS \
 
 CFLAGS_common := \
     -mcpu=cortex-r5 \
@@ -87,7 +88,7 @@ INCLUDES := $(INCLUDES_common) $(INCLUDE_$(PROFILE))
 ARFLAGS := $(ARFLAGS_common) $(ARFLAGS_$(PROFILE))
 
 LIBDIR := lib
-OBJDIR := obj/am64x/ti-arm-clang/$(PROFILE)/r5f/icss_emac_lwip_if/
+OBJDIR := obj/am64x/ti-arm-clang/$(PROFILE)/r5f/icss_emac_lwip_if/nortos/
 OBJS := $(FILES:%.c=%.obj)
 OBJS += $(ASMFILES:%.S=%.obj)
 DEPS := $(FILES:%.c=%.d)

@@ -10,24 +10,25 @@ AR=$(CGT_TI_ARM_CLANG_PATH)/bin/tiarmar
 PROFILE?=release
 ConfigName:=$(PROFILE)
 
-LIBNAME:=icss_timesync.am263px.r5f.ti-arm-clang.$(PROFILE).lib
+LIBNAME:=icss_emac.am64x.r5f.ti-arm-clang.nortos.$(PROFILE).lib
 
 FILES_common := \
-    icss_timeSync_init.c \
-    icss_timeSync_osal.c \
-    icss_timeSync_utils.c \
-    icss_timeSync.c \
-    icss_timeSyncApi.c \
+    icss_emac_learning.c \
+    icss_emac_local.c \
+    icss_emac_statistics.c \
+    icss_emac_stormControl.c \
+    icss_emac.c \
 
 FILES_PATH_common = \
-    ${MCU_PLUS_SDK_PATH}/source/networking/icss_timesync \
+    ${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/source \
 
 INCLUDES_common := \
     -I${CG_TOOL_ROOT}/include/c \
     -I${MCU_PLUS_SDK_PATH}/source \
 
 DEFINES_common := \
-    -DSOC_AM263PX \
+    -DSOC_AM64X \
+    -DOS_NORTOS \
 
 CFLAGS_common := \
     -mcpu=cortex-r5 \
@@ -79,7 +80,7 @@ INCLUDES := $(INCLUDES_common) $(INCLUDE_$(PROFILE))
 ARFLAGS := $(ARFLAGS_common) $(ARFLAGS_$(PROFILE))
 
 LIBDIR := lib
-OBJDIR := obj/am263px/ti-arm-clang/$(PROFILE)/r5f/icss_timesync/
+OBJDIR := obj/am64x/ti-arm-clang/$(PROFILE)/r5f/icss_emac/nortos/
 OBJS := $(FILES:%.c=%.obj)
 OBJS += $(ASMFILES:%.S=%.obj)
 DEPS := $(FILES:%.c=%.d)
