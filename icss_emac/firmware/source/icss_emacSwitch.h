@@ -491,6 +491,8 @@ SP_COUNTER_UPDATE_INTERVAL_OFFSET   .set    STATISTICS_OFFSET + STAT_SIZE + 53  
 DISABLE_STORM_PREV_FOR_HOST         .set    STATISTICS_OFFSET + STAT_SIZE + 57  ;1 byte
 
 PORT_FWD_CTRL_OFFSET                .set    0x1FE0                              ;1 byte
+SPCL_UNICAST_MAC_OFFSET             .set    0x1FE1                              ;6 bytes
+SPCL_UNICAST_MAC_FEATURE_EN_OFFSET  .set    0x1FE7                              ;1 byte
 ;***********************************************************************************************************
 ;											                   *
 ;											                   *

@@ -481,6 +481,8 @@ STP_INVALID_STATE_OFFSET    .set           STATISTICS_OFFSET + STAT_SIZE + 58 ; 
 RX_QUEUE_OVERFLOW_FRAMES_OFFSET     .set    STATISTICS_OFFSET + STAT_SIZE + 62	;4 bytes
 
 PORT_FWD_CTRL_OFFSET                .set    0x1FE0                              ;1 byte
+SPCL_UNICAST_MAC_OFFSET             .set    0x1FE1                              ;6 bytes
+SPCL_UNICAST_MAC_FEATURE_EN_OFFSET  .set    0x1FE7                              ;1 byte
 
 ;***********************************************************************************************************
 ;                                                                                                          *

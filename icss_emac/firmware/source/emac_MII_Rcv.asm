@@ -351,6 +351,31 @@ FB_UNICAST_DA_NO_MATCH:
 FB_UNICAST_DA_NO_MATCH_OTHER_PORT:
     .endif
 
+    ; Check special unicast MAC address feature
+    LDI     RCV_TEMP_REG_1.w0, SPCL_UNICAST_MAC_OFFSET
+    .if $defined("TWO_PORT_CFG")
+    LBCO    &RCV_TEMP_REG_1, PRU1_DMEM_CONST, RCV_TEMP_REG_1.w0, 7  ; Load 7 bytes: 6-byte MAC + 1-byte enable flag (shared DRAM1 in SWITCH mode)
+    .else
+    LBCO    &RCV_TEMP_REG_1, PRU_DMEM_ADDR, RCV_TEMP_REG_1.w0, 7  ; Load 7 bytes: 6-byte MAC + 1-byte enable flag (own DRAM in DUAL_EMAC mode)
+    .endif ; TWO_PORT_CFG
+    QBNE    FB_UNICAST_DA_NO_MATCH_SPCL_MAC, RCV_TEMP_REG_2.b2, 1  ; Check enable flag (byte 6 of loaded data)
+
+    ; Special MAC feature is enabled, check if DMAC matches special MAC
+    QBNE    FB_UNICAST_DA_NO_MATCH_SPCL_MAC, Ethernet.DstAddr_0123, RCV_TEMP_REG_1      ; Compare bytes 0-3
+    QBNE    FB_UNICAST_DA_NO_MATCH_SPCL_MAC, Ethernet.DstAddr_45, RCV_TEMP_REG_2.w0     ; Compare bytes 4-5
+
+    ; Special MAC match found, set host receive flag and continue to standard processing
+    SET     MII_RCV.rx_flags, MII_RCV.rx_flags, host_rcv_flag_shift
+    .if    $defined("TWO_PORT_CFG")
+    .if    !$defined("ICSS_STP_SWITCH") ; STP needs to do an FDB lookup, so skip jump and fall through
+    QBA		FB_LT_VT
+    .endif ; ICSS_STP_SWITCH
+    .else
+    QBA		FB_UNICAST_CHECK_CT
+    .endif ; TWO_PORT_CFG
+
+FB_UNICAST_DA_NO_MATCH_SPCL_MAC:
+
     .if    $defined("TWO_PORT_CFG")
 
     .if $defined("ICSS_STP_SWITCH")
