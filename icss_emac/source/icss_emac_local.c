@@ -36,6 +36,7 @@
 
 #include <string.h>
 #include "icss_emac_local.h"
+#include <drivers/soc.h>
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
@@ -51,6 +52,12 @@
 
 /* Maximum frame size cutoff in RGMII mode */
 #define ICSS_EMAC_RGMII_MAX_FRAME_SIZE  (0x5F1)
+
+/* Mask for bits [16:0] of sharedDramBase written to C28 constant table entry */
+#define ICSS_EMAC_SHARED_DRAM_CTPPR_MASK    (0x0001FFFFU)
+
+/* Mask for bits [23:8] of l3OcmcBaseAddr written to C30 constant table entry */
+#define ICSS_EMAC_OCMC_CTPPR_MASK           (0x00FFFF00U)
 
 /* ========================================================================== */
 /*                         Structure Declarations                             */
@@ -93,21 +100,25 @@ uint8_t ICSS_EMAC_memInit(ICSS_EMAC_Handle icssEmacHandle)
     PRUICSS_Handle          pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
     PRUICSS_HwAttrs const   *pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
 
-    shareDataRamSize = pruicssHwAttrs->sharedDramSize;
-    pTemp = (uint32_t *)(pruicssHwAttrs->sharedDramBase);
-    /*clear all registers, clear all Shared RAM  */
-    ICSS_EMAC_memInitToZero(pTemp, shareDataRamSize);
+    ICSS_EMAC_Object        *icssEmacObject = (ICSS_EMAC_Object *)icssEmacHandle->object;
+    /*Bypass memory initialization after reset*/
+    if (icssEmacObject->pruRstIsoStatus != RESET_ISOLATION_ENABLED)
+    {
+        shareDataRamSize = pruicssHwAttrs->sharedDramSize;
+        pTemp = (uint32_t *)(pruicssHwAttrs->sharedDramBase);
+        /*clear all registers, clear all Shared RAM  */
+        ICSS_EMAC_memInitToZero(pTemp, shareDataRamSize);
 
-    /*clear data ram0 */
-    dataRamSize = pruicssHwAttrs->pru0DramSize;
-    pTemp = (uint32_t *)pruicssHwAttrs->pru0DramBase;
-    ICSS_EMAC_memInitToZero(pTemp, dataRamSize);
+        /*clear data ram0 */
+        dataRamSize = pruicssHwAttrs->pru0DramSize;
+        pTemp = (uint32_t *)pruicssHwAttrs->pru0DramBase;
+        ICSS_EMAC_memInitToZero(pTemp, dataRamSize);
 
-    /*clear data ram1*/
-    dataRamSize = pruicssHwAttrs->pru1DramSize;
-    pTemp = (uint32_t *)pruicssHwAttrs->pru1DramBase;
-    ICSS_EMAC_memInitToZero(pTemp, dataRamSize);
-
+        /*clear data ram1*/
+        dataRamSize = pruicssHwAttrs->pru1DramSize;
+        pTemp = (uint32_t *)pruicssHwAttrs->pru1DramBase;
+        ICSS_EMAC_memInitToZero(pTemp, dataRamSize);
+    }
     ocmcRamSize = ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcSize;
     pTemp = (uint32_t *)(((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr);
     /*clear all registers, clear all OCMC (64K) */
@@ -1096,40 +1107,48 @@ int8_t ICSS_EMAC_switchInit(ICSS_EMAC_Handle            icssEmacHandle,
     PRUICSS_Handle          pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
     PRUICSS_HwAttrs const   *pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
     uint32_t                temp_addr = 0U;
+    ICSS_EMAC_Object        *icssEmacObject = (ICSS_EMAC_Object *)icssEmacHandle->object;
 
-    PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU1);
-    PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU0);
-
+    /* Bypass disabling PRU after reset*/
+    if (icssEmacObject->pruRstIsoStatus != RESET_ISOLATION_ENABLED)
+    {
+        PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU1);
+        PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU0);
+    }
     ICSS_EMAC_memInit(icssEmacHandle);
+
     ICSS_EMAC_switchConfig(icssEmacHandle);
 
-    temp_addr = (pruicssHwAttrs->pru0CtrlRegBase + CSL_ICSS_PR1_PDSP0_IRAM_CONSTANT_TABLE_PROG_PTR_0);
-    /* Set in constant table C28 to ICSS Shared memory 0x10000 */
-    HW_WR_REG32(temp_addr, (pruicssHwAttrs->sharedDramBase & 0x0001FFFFU) >> 8U);
-    temp_addr = (pruicssHwAttrs->pru1CtrlRegBase + CSL_ICSS_PR1_PDSP1_IRAM_CONSTANT_TABLE_PROG_PTR_0);
-    HW_WR_REG32(temp_addr, (pruicssHwAttrs->sharedDramBase & 0x0001FFFFU) >> 8U);
+    if (icssEmacObject->pruRstIsoStatus != RESET_ISOLATION_ENABLED)
+    {
+        temp_addr = (pruicssHwAttrs->pru0CtrlRegBase + CSL_ICSS_PR1_PDSP0_IRAM_CONSTANT_TABLE_PROG_PTR_0);
+        /* Set in constant table C28 to ICSS Shared memory 0x10000 */
+        HW_WR_REG32(temp_addr, (pruicssHwAttrs->sharedDramBase & ICSS_EMAC_SHARED_DRAM_CTPPR_MASK) >> 8U);
+        temp_addr = (pruicssHwAttrs->pru1CtrlRegBase + CSL_ICSS_PR1_PDSP1_IRAM_CONSTANT_TABLE_PROG_PTR_0);
+        HW_WR_REG32(temp_addr, (pruicssHwAttrs->sharedDramBase & ICSS_EMAC_SHARED_DRAM_CTPPR_MASK) >> 8U);
 
-    temp_addr = (pruicssHwAttrs->pru0CtrlRegBase + CSL_ICSS_PR1_PDSP0_IRAM_CONSTANT_TABLE_PROG_PTR_1);
-    /* Set in constant table C30 to shared RAM 0x40300000 */
-    HW_WR_REG32(temp_addr, (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr & 0x00FFFF00U) >> 8U);
-    temp_addr = (pruicssHwAttrs->pru1CtrlRegBase + CSL_ICSS_PR1_PDSP1_IRAM_CONSTANT_TABLE_PROG_PTR_1);
-    HW_WR_REG32(temp_addr, (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr & 0x00FFFF00U) >> 8U);
+        temp_addr = (pruicssHwAttrs->pru0CtrlRegBase + CSL_ICSS_PR1_PDSP0_IRAM_CONSTANT_TABLE_PROG_PTR_1);
+        /* Set in constant table C30 to shared RAM 0x40300000 */
+        HW_WR_REG32(temp_addr, (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr & ICSS_EMAC_OCMC_CTPPR_MASK) >> 8U);
+        temp_addr = (pruicssHwAttrs->pru1CtrlRegBase + CSL_ICSS_PR1_PDSP1_IRAM_CONSTANT_TABLE_PROG_PTR_1);
+        HW_WR_REG32(temp_addr, (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr & ICSS_EMAC_OCMC_CTPPR_MASK) >> 8U);
 
-    /* configure PRUICSS register CFG */
-    ICSS_EMAC_pruicssCfgInit(icssEmacHandle);
+        /* configure PRUICSS register CFG */
+        ICSS_EMAC_pruicssCfgInit(icssEmacHandle);
 
-    /* configure PRUICSS INTC */
-    PRUICSS_intcInit(pruicssHandle, pruicssIntcInitData);
+        /* configure PRUICSS INTC */
+        PRUICSS_intcInit(pruicssHandle, pruicssIntcInitData);
 
-    /* configure PRUICSS register MII_RT */
-    ICSS_EMAC_pruicssMiiRtCfgInit(icssEmacHandle);
+        /* configure PRUICSS register MII_RT */
+        ICSS_EMAC_pruicssMiiRtCfgInit(icssEmacHandle);
 
-    /* Enable IEP Counter */
-    temp_addr = (pruicssHwAttrs->iep0RegBase + CSL_ICSS_PR1_IEP0_SLV_GLOBAL_CFG_REG);
-    HW_WR_REG16(temp_addr, IEP_GLOBAL_CFG_REG_VAL);
+        /* Enable IEP Counter */
+        temp_addr = (pruicssHwAttrs->iep0RegBase + CSL_ICSS_PR1_IEP0_SLV_GLOBAL_CFG_REG);
+        HW_WR_REG16(temp_addr, IEP_GLOBAL_CFG_REG_VAL);
 
-    PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU0);
-    PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU1);
+        PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU0);
+        PRUICSS_disableCore(pruicssHandle, PRUICSS_PRU1);
+    }
 
     return 0;
 }
@@ -1528,7 +1547,7 @@ int8_t ICSS_EMAC_macInit(uint8_t portNum, ICSS_EMAC_Handle icssEmacHandle)
         HW_WR_REG32(temp_addr, (sharedDataRamBase & 0x000FFFFFU) >> 8U);
         temp_addr = (pruicssHwAttrs->pru0CtrlRegBase + CSL_ICSS_PR1_PDSP0_IRAM_CONSTANT_TABLE_PROG_PTR_1);
         /* Set in constant table C30 to shared RAM 0x40300000 */
-        HW_WR_REG32(temp_addr, (l3OcmcBase & 0x00FFFF00U) >> 8U);
+        HW_WR_REG32(temp_addr, (l3OcmcBase & ICSS_EMAC_OCMC_CTPPR_MASK) >> 8U);
     }
 
     if((uint8_t)ICSS_EMAC_PORT_2 == portNum)
@@ -1536,7 +1555,7 @@ int8_t ICSS_EMAC_macInit(uint8_t portNum, ICSS_EMAC_Handle icssEmacHandle)
         temp_addr = (pruicssHwAttrs->pru1CtrlRegBase + CSL_ICSS_PR1_PDSP1_IRAM_CONSTANT_TABLE_PROG_PTR_0);
         HW_WR_REG32(temp_addr, (sharedDataRamBase & 0x000FFFFFU) >> 8U);
         temp_addr = (pruicssHwAttrs->pru1CtrlRegBase + CSL_ICSS_PR1_PDSP1_IRAM_CONSTANT_TABLE_PROG_PTR_1);
-        HW_WR_REG32(temp_addr, (l3OcmcBase & 0x00FFFF00U) >> 8U);
+        HW_WR_REG32(temp_addr, (l3OcmcBase & ICSS_EMAC_OCMC_CTPPR_MASK) >> 8U);
     }
 
     /*TODO: Review if following is needed*/

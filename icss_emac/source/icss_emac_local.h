@@ -246,6 +246,8 @@ typedef struct ICSS_EMAC_Object_s
     uint32_t                            linkTaskStack[LINK_TASK_STACK_SIZE/sizeof(uint32_t)]    __attribute__((aligned(32)));
     uint32_t                            rxTaskStack[RX_TASK_STACK_SIZE/sizeof(uint32_t)]        __attribute__((aligned(32)));
     uint32_t                            txTaskStack[TX_TASK_STACK_SIZE/sizeof(uint32_t)]        __attribute__((aligned(32)));
+    /*PRU Reset Isolation Flag*/
+    ICSS_EMAC_pruRstIsoState            pruRstIsoStatus;
 } ICSS_EMAC_Object;
 
 /* NRT Buffer descriptor definition

@@ -68,7 +68,8 @@ const ICSS_EMAC_Params ICSS_EMAC_defaultParams =
         {NULL, NULL},   /*  customRxCallBack        */
     },
     {NULL, NULL},       /*  ethphyHandle            */
-    {0, 0, 0, 0, 0, 0}  /*  macId[6]                */
+    {0, 0, 0, 0, 0, 0}, /*  macId[6]                */
+    RESET_ISOLATION_DISABLED,   /*  pruRstIsoStatusParams   */
 };
 
 /* ========================================================================== */
@@ -323,6 +324,14 @@ ICSS_EMAC_Handle ICSS_EMAC_open(uint32_t idx, const ICSS_EMAC_Params *params)
         icssEmacObject->icssRevision = PRUICSS_getVersion(icssEmacObject->pruicssHandle);
     }
 
+    #if defined (SOC_AM243X) || defined(SOC_AM64X)
+        /*Set the pruRstIsoStatus in object structure according to the value stored in params structure*/
+        icssEmacObject->pruRstIsoStatus = params->pruRstIsoStatusParams;
+    #else
+        /*Set the pruRstIsoStatus in object to NOT_SUPPORTED*/
+        icssEmacObject->pruRstIsoStatus = RESET_ISOLATION_NOT_SUPPORTED;
+    #endif
+
     if(SystemP_SUCCESS == status)
     {
         switch(icssEmacAttrs->emacMode)
@@ -334,7 +343,11 @@ ICSS_EMAC_Handle ICSS_EMAC_open(uint32_t idx, const ICSS_EMAC_Params *params)
                     ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->portPrioritySelection = 1;
                 }
                 ICSS_EMAC_switchInit(icssEmacHandle, params->pruicssIntcInitData);
-                ICSS_EMAC_mdioIntrEnableSwitch(ICSS_EMAC_PORT_1, icssEmacHandle);
+                if (icssEmacObject->pruRstIsoStatus != RESET_ISOLATION_ENABLED)
+                {
+                    /*Bypass MDIO Register write after reset*/
+                    ICSS_EMAC_mdioIntrEnableSwitch(ICSS_EMAC_PORT_1, icssEmacHandle);
+                }
                 port = ICSS_EMAC_MODE_SWITCH;
                 break;
             case ICSS_EMAC_MODE_MAC1 | ICSS_EMAC_MODE_DUALMAC:
@@ -2875,5 +2888,19 @@ static inline int32_t ICSS_EMAC_configPortFwdState(ICSS_EMAC_Handle icssEmacHand
         *(portFwdAddressPtr) = ICSS_EMAC_IOCTL_PORT_FWD_CTRL_ENABLE_CMD;
         retVal = SystemP_SUCCESS;
     }
+    return retVal;
+}
+
+ICSS_EMAC_pruRstIsoState ICSS_EMAC_getResetIsolationStatus(ICSS_EMAC_Handle emacHandle)
+{
+    /*Default value is not supported*/
+    ICSS_EMAC_pruRstIsoState retVal = RESET_ISOLATION_NOT_SUPPORTED;
+
+    if(NULL != emacHandle)
+    {
+        /*Get the reset isolation status from the ICSS_EMAC object*/
+        retVal = ((ICSS_EMAC_Object *)(emacHandle->object))->pruRstIsoStatus;
+    }
+
     return retVal;
 }
