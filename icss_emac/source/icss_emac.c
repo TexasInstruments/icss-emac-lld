@@ -1045,6 +1045,7 @@ int32_t ICSS_EMAC_rxPktGet(ICSS_EMAC_RxArgument *rxArg, void *userArg)
         if(emacMode == 0U)
         { /*Switch Mode*/
             temp_addr = (pruicssHwAttrs->pru1DramBase  + pStaticMMap->p0QueueDescOffset + (((uint32_t)(queueNumber))* ICSS_EMAC_DEFAULT_FW_QD_SIZE));
+            /* Note: hostQueueIsolationMode is supported only on AM243x and AM64x */
             if(((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->hostQueueIsolationMode == 1)
             {
                 if(queueNumber < (numHostQueues/ICSS_EMAC_MAX_PORTS_PER_INSTANCE)) {
@@ -1056,7 +1057,7 @@ int32_t ICSS_EMAC_rxPktGet(ICSS_EMAC_RxArgument *rxArg, void *userArg)
                     temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->p0QueueDescOffset + 96 + (((uint32_t)(queueNumber-4))* ICSS_EMAC_DEFAULT_FW_QD_SIZE));
                 }
             }
-            else 
+            else
             {
                 temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->p0QueueDescOffset + (((uint32_t)(queueNumber))* ICSS_EMAC_DEFAULT_FW_QD_SIZE));
             }

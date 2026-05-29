@@ -1057,6 +1057,8 @@ int32_t ICSS_EMAC_txPacket(const ICSS_EMAC_TxArgument *txArg, void *userArg);
  *          It can be used to determine if reset isolation is enabled, disabled, or
  *          not supported.
  *
+ *  \note   Supported only on AM243x and AM64x.
+ *
  *  \param  emacHandle [in] ICSS_EMAC handle
  *
  *  \retval RESET_ISOLATION_ENABLED      Reset isolation is enabled
