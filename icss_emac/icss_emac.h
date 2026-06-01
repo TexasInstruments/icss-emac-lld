@@ -513,6 +513,14 @@ extern "C" {
  */
 typedef struct ICSS_EMAC_Config_s *ICSS_EMAC_Handle;
 
+/*Reset Isolation Status enum*/
+typedef enum
+{
+    RESET_ISOLATION_DISABLED       = 0,   /* Reset isolation is disabled */
+    RESET_ISOLATION_ENABLED        = 1,   /* Reset isolation is enabled */
+    RESET_ISOLATION_NOT_SUPPORTED  = 2,   /* Initialization state */
+} ICSS_EMAC_pruRstIsoState;
+
 /**
  * \brief Definition for a generic callback function used in ICSS-EMAC. \n
  *        While calling this, first argument is always of type \ref ICSS_EMAC_Handle,
@@ -802,6 +810,8 @@ typedef struct ICSS_EMAC_Params_s
     /**< [MANDATORY] MacId to be used for the interface*/
     uint8_t                             enableHostQueueIsolation;
     /** Flag to enable new buffer design */
+    ICSS_EMAC_pruRstIsoState            pruRstIsoStatusParams;
+    /**< PRU Reset Isolation Flag */
 } ICSS_EMAC_Params;
 
 /**
@@ -1039,6 +1049,23 @@ int32_t ICSS_EMAC_rxPktInfo(ICSS_EMAC_Handle icssEmacHandle,
  *
  */
 int32_t ICSS_EMAC_txPacket(const ICSS_EMAC_TxArgument *txArg, void *userArg);
+
+/**
+ *  \brief  Gets the reset isolation status from the ICSS_EMAC handle
+ *
+ *          This API returns the reset isolation status stored in the ICSS_EMAC object.
+ *          It can be used to determine if reset isolation is enabled, disabled, or
+ *          not supported.
+ *
+ *  \note   Supported only on AM243x and AM64x.
+ *
+ *  \param  emacHandle [in] ICSS_EMAC handle
+ *
+ *  \retval RESET_ISOLATION_ENABLED      Reset isolation is enabled
+ *  \retval RESET_ISOLATION_DISABLED     Reset isolation is disabled
+ *  \retval RESET_ISOLATION_NOT_SUPPORTED Reset isolation is not supported
+ */
+ICSS_EMAC_pruRstIsoState ICSS_EMAC_getResetIsolationStatus(ICSS_EMAC_Handle emacHandle);
 
 /* ========================================================================== */
 /*                            Global Variables                                */
