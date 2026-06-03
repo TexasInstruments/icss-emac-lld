@@ -1,6 +1,11 @@
 let path = require('path');
+let fs = require('fs');
 
 let device = "am64x";
+
+// If ../../../../industrial_comms is exist, use ${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}; otherwise fall back to ${MCU_PLUS_SDK_PATH}
+const industrialCommsPathExists = fs.existsSync(path.resolve(__dirname, "../../../../industrial_comms"));
+const SDK_PATH = industrialCommsPathExists ? "${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}" : "${MCU_PLUS_SDK_PATH}";
 
 const files = {
     common: [
@@ -13,15 +18,15 @@ const files = {
 
 const filedirs = {
     common: [
-        "${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/lwipif/src",
-        "${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/source",
+        SDK_PATH + "/source/networking/icss_emac/lwipif/src",
+        SDK_PATH + "/source/networking/icss_emac/source",
     ],
 };
 
 const includes = {
     common: [
 
-        "${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/lwipif/inc",
+        SDK_PATH + "/source/networking/icss_emac/lwipif/inc",
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/FreeRTOS-Kernel/include",
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/portable/TI_ARM_CLANG/ARM_CR5F",
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/config/am64x/r5f",

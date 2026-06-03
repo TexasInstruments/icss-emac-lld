@@ -59,11 +59,11 @@ firmware/
 3. Click **Browse...** and navigate to the desired project location:
    - For **ICSS Dual EMAC**:
      ```
-     <MCU_PLUS_SDK>/source/networking/icss_emac/firmware/icss_dual_emac/mii/<board>/icss_m0_pru<0|1>_fw/ti-pru-cgt/
+     <SDK>/source/networking/icss_emac/firmware/icss_dual_emac/mii/<board>/icss_m0_pru<0|1>_fw/ti-pru-cgt/
      ```
    - For **ICSS Switch**:
      ```
-     <MCU_PLUS_SDK>/source/networking/icss_emac/firmware/icss_switch/mii/<board>/icss_m0_pru<0|1>_fw/ti-pru-cgt/
+     <SDK>/source/networking/icss_emac/firmware/icss_switch/mii/<board>/icss_m0_pru<0|1>_fw/ti-pru-cgt/
      ```
 4. Click **Finish** to import the project
 
@@ -96,4 +96,4 @@ Each ICSS instance requires firmware for both PRU0 and PRU1. Make sure to build 
 
 - The projects use the TI PRU Code Generation Tools (ti-pru-cgt) toolchain
 - Source files are shared between all board variants and are linked (not copied) into each project
-- The `MCU_PLUS_SDK_PATH` variable is automatically set based on your SDK installation
+- The `SDK_PATH` variable is automatically set based on your SDK installation

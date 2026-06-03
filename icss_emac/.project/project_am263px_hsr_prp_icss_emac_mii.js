@@ -1,6 +1,11 @@
 let path = require('path');
+let fs = require('fs');
 
 let device = "am263px";
+
+// If ../../../industrial_comms is exist, use ${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}; otherwise fall back to ${MCU_PLUS_SDK_PATH}
+const industrialCommsPathExists = fs.existsSync(path.resolve(__dirname, "../../../industrial_comms"));
+const SDK_PATH = industrialCommsPathExists ? "${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}" : "${MCU_PLUS_SDK_PATH}";
 
 const files = {
     common: [
@@ -12,9 +17,18 @@ const files = {
     ],
 };
 
+const includes = {
+    common: [
+        SDK_PATH + "/source/networking/icss_emac/source",
+        "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/FreeRTOS-Kernel/include",
+        "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/portable/TI_ARM_CLANG/ARM_CR5F",
+        "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/config/am263px/r5f",
+    ],
+};
+
 const filedirs = {
     common: [
-        "${MCU_PLUS_SDK_PATH}/source/networking/icss_emac/source",
+        SDK_PATH + "/source/networking/icss_emac/source",
     ],
 };
 
@@ -51,6 +65,10 @@ function getComponentBuildProperty(buildOption) {
     let build_property = {};
 
     build_property.files = files;
+    if (industrialCommsPathExists)
+    {
+        build_property.includes = includes;
+    }
     build_property.filedirs = filedirs;
     build_property.cflags = cflags;
     build_property.defines = defines_r5f;
