@@ -158,6 +158,28 @@ void ICSS_EMAC_resetTxQueues(ICSS_EMAC_Handle icssEmacHandle, uint8_t portNumber
     }
 }
 
+static void ICSS_EMAC_resetRxQueues(ICSS_EMAC_Handle icssEmacHandle)
+{
+    uint32_t                qCount, qdAddr;
+    uint32_t                bufferOffsets[ICSS_EMAC_NUMQUEUES];
+    uint32_t                bdOffsets[ICSS_EMAC_NUMQUEUES];
+    ICSS_EMAC_FwDynamicMmap *pDynamicMMap = &((ICSS_EMAC_Object *)icssEmacHandle->object)->fwDynamicMMap;
+    PRUICSS_Handle          pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
+    PRUICSS_HwAttrs const   *pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
+    uint32_t                hostQDescOffset = pDynamicMMap->hostQ1RxContextOffset + 64U;
+
+    ICSS_EMAC_calcPort0BufferOffset(icssEmacHandle, bufferOffsets, bdOffsets);
+
+    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount++)
+    {
+        qdAddr = pruicssHwAttrs->sharedDramBase + hostQDescOffset + (qCount * ICSS_EMAC_DEFAULT_FW_QD_SIZE);
+        HW_WR_REG16(qdAddr,      (uint16_t)bdOffsets[qCount]); /* rd_ptr */
+        HW_WR_REG16(qdAddr + 2U, (uint16_t)bdOffsets[qCount]); /* wr_ptr */
+        HW_WR_REG16(qdAddr + 4U, 0x0000U);                     /* busy_s, status */
+        HW_WR_REG16(qdAddr + 6U, 0x0000U);                     /* max_fill_level, overflow_cnt */
+    }
+}
+
 uint8_t ICSS_EMAC_memInit(ICSS_EMAC_Handle icssEmacHandle)
 {
     uint32_t                *pTemp;
@@ -192,6 +214,11 @@ uint8_t ICSS_EMAC_memInit(ICSS_EMAC_Handle icssEmacHandle)
          * any in-flight TX packets by resetting TX queue descriptors to empty. */
         ICSS_EMAC_resetTxQueues(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_1);
         ICSS_EMAC_resetTxQueues(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_2);
+
+        /* Shared DRAM is also preserved. Reset the host (PORT_0) RX queue
+         * descriptors so the PRU does not see stale wr_ptr values on restart
+         * and deliver pre-reset packet data as new received frames. */
+        ICSS_EMAC_resetRxQueues(icssEmacHandle);
     }
     ocmcRamSize = ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcSize;
     pTemp = (uint32_t *)(((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr);
