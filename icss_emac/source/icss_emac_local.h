@@ -363,6 +363,23 @@ void ICSS_EMAC_linkISR(void* arg);
 void ICSS_EMAC_memInitToZero(uint32_t *addr, uint32_t size);
 
 /**
+ *  \brief  Reset TX queue descriptors for a single port to their
+ *          initial empty state (rd_ptr = wr_ptr = bd_offset, busy_s/status/
+ *          max_fill_level/overflow_cnt cleared).
+ *
+ *          Called in two situations:
+ *          - Link up-to-down transition: flush stale in-flight TX packets for
+ *            the affected port before the PRU resumes on link recovery.
+ *          - Reset-isolation re-init: full DRAM zero-init is skipped, so both
+ *            ports are flushed explicitly via two successive calls.
+ *
+ *  \param[in]  icssEmacHandle  ICSS EMAC handle
+ *  \param[in]  portNumber      Port whose TX queues are to be reset
+ *                              (ICSS_EMAC_PORT_1 or ICSS_EMAC_PORT_2)
+ */
+void ICSS_EMAC_resetTxQueues(ICSS_EMAC_Handle icssEmacHandle, uint8_t portNumber);
+
+/**
  *  \name ICSS_EMAC_memInit
  *  @brief Function to clear ICSS shared,pru memory and L3 ocmc ram
  *

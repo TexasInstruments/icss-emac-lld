@@ -91,6 +91,95 @@ void ICSS_EMAC_memInitToZero(uint32_t *addr, uint32_t size)
     }
 }
 
+void ICSS_EMAC_resetTxQueues(ICSS_EMAC_Handle icssEmacHandle, uint8_t portNumber)
+{
+    uint32_t                qCount;
+    uint32_t                qdAddr;
+    uint32_t                qdVal;
+    uint32_t                dramBase;
+    uint32_t                bufferOffsets[ICSS_EMAC_NUMQUEUES];
+    uint32_t                bdOffsets[ICSS_EMAC_NUMQUEUES];
+    uint8_t                 portMask;
+    ICSS_EMAC_FwDynamicMmap *pDynamicMMap = &((ICSS_EMAC_Object *)icssEmacHandle->object)->fwDynamicMMap;
+    ICSS_EMAC_FwStaticMmap  *pStaticMMap  = &((ICSS_EMAC_Object *)icssEmacHandle->object)->fwStaticMMap;
+    PRUICSS_Handle          pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
+    PRUICSS_HwAttrs const   *pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
+
+    portMask = ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->portMask;
+
+    if (portNumber == (uint8_t)ICSS_EMAC_PORT_1)
+    {
+        ICSS_EMAC_calcPort1BufferOffset(icssEmacHandle, bufferOffsets, bdOffsets);
+    }
+    else
+    {
+        ICSS_EMAC_calcPort2BufferOffset(icssEmacHandle, bufferOffsets, bdOffsets);
+    }
+
+    if (portMask == (uint8_t)ICSS_EMAC_MODE_SWITCH)
+    {
+        /* Switch mode: both ports' TX queue descriptors are in PRU1 DRAM,
+         * laid out as PORT_0 (host RX), PORT_1 TX, PORT_2 TX. */
+        dramBase = pruicssHwAttrs->pru1DramBase;
+        for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount++)
+        {
+            qdAddr = dramBase
+                     + pStaticMMap->p0QueueDescOffset
+                     + (pDynamicMMap->numQueues * ICSS_EMAC_DEFAULT_FW_QD_SIZE * portNumber)
+                     + (qCount * ICSS_EMAC_DEFAULT_FW_QD_SIZE);
+            qdVal = ((uint32_t)bdOffsets[qCount] << 16U) | (uint32_t)bdOffsets[qCount];
+            HW_WR_REG32(qdAddr, qdVal); /* rd_ptr | wr_ptr */
+            HW_WR_REG32(qdAddr + 4U, 0x00000000U); /* busy_s, status, max_fill_level, overflow_cnt */
+        }
+    }
+    else
+    {
+        /* MAC mode: each port's TX queue descriptors are in its own PRU DRAM
+         * at portQueueDescOffset (no port multiplier). MAC1 → PRU0, MAC2 → PRU1. */
+        if (portNumber == (uint8_t)ICSS_EMAC_PORT_1)
+        {
+            dramBase = pruicssHwAttrs->pru0DramBase;
+        }
+        else
+        {
+            dramBase = pruicssHwAttrs->pru1DramBase;
+        }
+
+        for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount++)
+        {
+            qdAddr = dramBase
+                     + pDynamicMMap->portQueueDescOffset
+                     + (qCount * ICSS_EMAC_DEFAULT_FW_QD_SIZE);
+            qdVal = ((uint32_t)bdOffsets[qCount] << 16U) | (uint32_t)bdOffsets[qCount];
+            HW_WR_REG32(qdAddr, qdVal); /* rd_ptr | wr_ptr */
+            HW_WR_REG32(qdAddr + 4U, 0x00000000U); /* busy_s, status, max_fill_level, overflow_cnt */
+        }
+    }
+}
+
+static void ICSS_EMAC_resetRxQueues(ICSS_EMAC_Handle icssEmacHandle)
+{
+    uint32_t                qCount;
+    uint32_t                qdAddr;
+    uint32_t                qdVal;
+    uint32_t                bufferOffsets[ICSS_EMAC_NUMQUEUES];
+    uint32_t                bdOffsets[ICSS_EMAC_NUMQUEUES];
+    ICSS_EMAC_FwDynamicMmap *pDynamicMMap = &((ICSS_EMAC_Object *)icssEmacHandle->object)->fwDynamicMMap;
+    PRUICSS_Handle          pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
+    PRUICSS_HwAttrs const   *pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
+    uint32_t                hostQDescOffset = pDynamicMMap->hostQ1RxContextOffset + 64U;
+
+    ICSS_EMAC_calcPort0BufferOffset(icssEmacHandle, bufferOffsets, bdOffsets);
+
+    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount++)
+    {
+        qdAddr = pruicssHwAttrs->sharedDramBase + hostQDescOffset + (qCount * ICSS_EMAC_DEFAULT_FW_QD_SIZE);
+        qdVal  = ((uint32_t)bdOffsets[qCount] << 16U) | (uint32_t)bdOffsets[qCount];
+        HW_WR_REG32(qdAddr,      qdVal);        /* rd_ptr | wr_ptr */
+        HW_WR_REG32(qdAddr + 4U, 0x00000000U); /* busy_s, status, max_fill_level, overflow_cnt */
+    }
+}
+
 uint8_t ICSS_EMAC_memInit(ICSS_EMAC_Handle icssEmacHandle)
 {
     uint32_t                *pTemp;
@@ -118,6 +207,18 @@ uint8_t ICSS_EMAC_memInit(ICSS_EMAC_Handle icssEmacHandle)
         dataRamSize = pruicssHwAttrs->pru1DramSize;
         pTemp = (uint32_t *)pruicssHwAttrs->pru1DramBase;
         ICSS_EMAC_memInitToZero(pTemp, dataRamSize);
+    }
+    else
+    {
+        /* PRU DRAM is preserved across reset for isolation, so explicitly flush
+         * any in-flight TX packets by resetting TX queue descriptors to empty. */
+        ICSS_EMAC_resetTxQueues(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_1);
+        ICSS_EMAC_resetTxQueues(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_2);
+
+        /* Shared DRAM is also preserved. Reset the host (PORT_0) RX queue
+         * descriptors so the PRU does not see stale wr_ptr values on restart
+         * and deliver pre-reset packet data as new received frames. */
+        ICSS_EMAC_resetRxQueues(icssEmacHandle);
     }
     ocmcRamSize = ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcSize;
     pTemp = (uint32_t *)(((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr);
@@ -471,6 +572,8 @@ uint8_t ICSS_EMAC_switchConfig(ICSS_EMAC_Handle icssEmacHandle)
 {
     uint32_t                qCount = 0U;
     uint16_t                *pTemp16;
+    uint32_t                *pTemp32;
+    uint32_t                qdVal;
     uint8_t                 *pTemp8;
     int32_t                 i;
     ICSS_EMAC_IoctlCmd      ioctlParams;
@@ -809,82 +912,63 @@ uint8_t ICSS_EMAC_switchConfig(ICSS_EMAC_Handle icssEmacHandle)
         pTemp8++;
     }
     temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->p0ColQueueDescOffset);
-    pTemp16 = (uint16_t *)(temp_addr);
+    pTemp32 = (uint32_t *)(temp_addr);
 
-    *pTemp16 = (uint16_t)bdOffsetsPort0[ICSS_EMAC_COLQUEUE];
-    pTemp16++;
-    *pTemp16 = (uint16_t)bdOffsetsPort0[ICSS_EMAC_COLQUEUE];
-    pTemp16++;
-    *pTemp16 = 0x0000;
-    pTemp16++;
-    *pTemp16 = 0x0000;
-    pTemp16++;
-    *pTemp16 = (uint16_t)bdOffsetsPort1[ICSS_EMAC_COLQUEUE];
-    pTemp16++;
-    *pTemp16 = (uint16_t)bdOffsetsPort1[ICSS_EMAC_COLQUEUE];
-    pTemp16++;
-    *pTemp16 = 0x0000;
-    pTemp16++;
-    *pTemp16 = 0x0000;
-    pTemp16++;
-    *pTemp16 = (uint16_t)bdOffsetsPort2[ICSS_EMAC_COLQUEUE];
-    pTemp16++;
-    *pTemp16 = (uint16_t)bdOffsetsPort2[ICSS_EMAC_COLQUEUE];
-    pTemp16++;
-    *pTemp16 = 0x0000;
-    pTemp16++;
-    *pTemp16 = 0x0000;
-    pTemp16++;
+    qdVal = ((uint32_t)bdOffsetsPort0[ICSS_EMAC_COLQUEUE] << 16U) | (uint32_t)bdOffsetsPort0[ICSS_EMAC_COLQUEUE];
+    *pTemp32 = qdVal; /* rd_ptr | wr_ptr */
+    pTemp32++;
+    *pTemp32 = 0x00000000U; /* busy_s, status, max_fill_level, overflow_cnt */
+    pTemp32++;
+    qdVal = ((uint32_t)bdOffsetsPort1[ICSS_EMAC_COLQUEUE] << 16U) | (uint32_t)bdOffsetsPort1[ICSS_EMAC_COLQUEUE];
+    *pTemp32 = qdVal; /* rd_ptr | wr_ptr */
+    pTemp32++;
+    *pTemp32 = 0x00000000U; /* busy_s, status, max_fill_level, overflow_cnt */
+    pTemp32++;
+    qdVal = ((uint32_t)bdOffsetsPort2[ICSS_EMAC_COLQUEUE] << 16U) | (uint32_t)bdOffsetsPort2[ICSS_EMAC_COLQUEUE];
+    *pTemp32 = qdVal; /* rd_ptr | wr_ptr */
+    pTemp32++;
+    *pTemp32 = 0x00000000U; /* busy_s, status, max_fill_level, overflow_cnt */
+    pTemp32++;
 
     /* Port 0 */
-    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount ++)
+    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount++)
     {
-        *pTemp16 = (uint16_t)bdOffsetsPort0[qCount];
-        pTemp16++;
-        *pTemp16 = (uint16_t)bdOffsetsPort0[qCount];
-        pTemp16++;
-        *pTemp16 = 0x0000;
-        pTemp16++;
-        *pTemp16 = 0x0000;
-        pTemp16++;
+        qdVal = ((uint32_t)bdOffsetsPort0[qCount] << 16U) | (uint32_t)bdOffsetsPort0[qCount];
+        *pTemp32 = qdVal; /* rd_ptr | wr_ptr */
+        pTemp32++;
+        *pTemp32 = 0x00000000U; /* busy_s, status, max_fill_level, overflow_cnt */
+        pTemp32++;
     }
 
-    /*Port1 */
-    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount ++)
+    /* Port 1 */
+    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount++)
     {
-        *pTemp16 = (uint16_t)bdOffsetsPort1[qCount];
-        pTemp16++;
-        *pTemp16 = (uint16_t)bdOffsetsPort1[qCount];
-        pTemp16++;
-        *pTemp16 = 0x0000;
-        pTemp16++;
-        *pTemp16 = 0x0000;
-        pTemp16++;
+        qdVal = ((uint32_t)bdOffsetsPort1[qCount] << 16U) | (uint32_t)bdOffsetsPort1[qCount];
+        *pTemp32 = qdVal; /* rd_ptr | wr_ptr */
+        pTemp32++;
+        *pTemp32 = 0x00000000U; /* busy_s, status, max_fill_level, overflow_cnt */
+        pTemp32++;
     }
-    /*Port2  */
-    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount ++)
+
+    /* Port 2 */
+    for (qCount = 0U; qCount < pDynamicMMap->numQueues; qCount++)
     {
-        *pTemp16 = (uint16_t)bdOffsetsPort2[qCount];
-        pTemp16++;
-        *pTemp16 = (uint16_t)bdOffsetsPort2[qCount];
-        pTemp16++;
-        *pTemp16 = 0x0000;
-        pTemp16++;
-        *pTemp16 = 0x0000;
-        pTemp16++;
+        qdVal = ((uint32_t)bdOffsetsPort2[qCount] << 16U) | (uint32_t)bdOffsetsPort2[qCount];
+        *pTemp32 = qdVal; /* rd_ptr | wr_ptr */
+        pTemp32++;
+        *pTemp32 = 0x00000000U; /* busy_s, status, max_fill_level, overflow_cnt */
+        pTemp32++;
     }
+
     if(((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->hostQueueIsolationMode == 1)
     {
-        for (qCount = 4U; qCount < (pDynamicMMap->numQueues)*ICSS_EMAC_MAX_PORTS_PER_INSTANCE; qCount ++)
+        for (qCount = 4U; qCount < (pDynamicMMap->numQueues)*ICSS_EMAC_MAX_PORTS_PER_INSTANCE; qCount++)
         {
-            *pTemp16 = (uint16_t)bdOffsetsPort0[qCount];
-            pTemp16++;
-            *pTemp16 = (uint16_t)bdOffsetsPort0[qCount];
-            pTemp16++;
-            *pTemp16 = 0x0000;
-            pTemp16++;
-            *pTemp16 = 0x0000;
-            pTemp16++;
+            qdVal = ((uint32_t)bdOffsetsPort0[qCount] << 16U) | (uint32_t)bdOffsetsPort0[qCount];
+            *pTemp32 = qdVal; /* rd_ptr | wr_ptr */
+            pTemp32++;
+            *pTemp32 = 0x00000000U; /* busy_s, status, max_fill_level, overflow_cnt */
+            pTemp32++;
         }
     }
     portVal = ICSS_EMAC_IOCTL_PORT_CTRL_DISABLE;

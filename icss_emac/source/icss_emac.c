@@ -2622,6 +2622,8 @@ static inline void ICSS_EMAC_pollLink(ICSS_EMAC_Handle icssEmacHandle, uint32_t 
             ioctlvalue = ICSS_EMAC_IOCTL_PORT_CTRL_DISABLE;
             ioctlParams.ioctlVal = &ioctlvalue;
             ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, (uint8_t)ICSS_EMAC_PORT_1, (void*)&ioctlParams);
+            ICSS_EMAC_portFlush(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_1);
+            ICSS_EMAC_resetTxQueues(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_1);
         }
 
         if(portStatusPtr != NULL)
@@ -2695,6 +2697,8 @@ static inline void ICSS_EMAC_pollLink(ICSS_EMAC_Handle icssEmacHandle, uint32_t 
             ioctlvalue = ICSS_EMAC_IOCTL_PORT_CTRL_DISABLE;
             ioctlParams.ioctlVal = &ioctlvalue;
             ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, (uint8_t)ICSS_EMAC_PORT_2, (void*)&ioctlParams);
+            ICSS_EMAC_portFlush(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_2);
+            ICSS_EMAC_resetTxQueues(icssEmacHandle, (uint8_t)ICSS_EMAC_PORT_2);
         }
 
         if(portStatusPtr != NULL)
