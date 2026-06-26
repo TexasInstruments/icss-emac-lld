@@ -463,11 +463,17 @@ extern "C" {
  *  \anchor ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_COMMANDS
  *  \name ICSS-EMAC Special Unicast MAC IOCTL Command Options
  *
+ *  Configures an optional second unicast MAC address accepted by the firmware
+ *  alongside the port's own MAC. Supported in Switch and DUAL_EMAC modes.
+ *  Enable: ioctlVal must point to a 6-byte unicast MAC address array.
+ *  In Switch mode, applies to both ports (portNo ignored); in DUAL_EMAC mode,
+ *  configure each port handle separately.
+ *
  *  @{
  */
 /** \brief IOCTL Special Unicast MAC Disable command*/
 #define ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_DISABLE_CMD                (0u)
-/** \brief IOCTL Special Unicast MAC Enable command*/
+/** \brief IOCTL Special Unicast MAC Enable command. ioctlVal must point to a 6-byte MAC address array.*/
 #define ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_ENABLE_CMD                 (1u)
 /** @} */
 
