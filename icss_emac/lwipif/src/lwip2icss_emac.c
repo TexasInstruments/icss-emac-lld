@@ -58,8 +58,8 @@
 /**
  * ICSS EMAC specific header files
  */
-#include <networking/icss_emac/icss_emac.h>
-#include <networking/icss_emac/source/icss_emac_local.h>
+#include "../../icss_emac.h"
+#include "../../source/icss_emac_local.h"
 
 #include "lwip2lwipif_priv.h"
 

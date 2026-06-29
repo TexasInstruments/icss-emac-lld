@@ -42,7 +42,7 @@ extern "C" {
 /*                             Include Files                                  */
 /* ========================================================================== */
 
-#include <networking/icss_emac/icss_emac.h>
+#include "../icss_emac/icss_emac.h"
 #include <kernel/dpl/HwiP.h>
 #include <kernel/dpl/TimerP.h>
 #include <kernel/dpl/TaskP.h>

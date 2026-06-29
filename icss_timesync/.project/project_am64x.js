@@ -6,6 +6,9 @@ let device = "am64x";
 // If ../../../industrial_comms is exist, use ${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}; otherwise fall back to ${MCU_PLUS_SDK_PATH}
 const industrialCommsPathExists = fs.existsSync(path.resolve(__dirname, "../../../industrial_comms"));
 const SDK_PATH = industrialCommsPathExists ? "${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}" : "${MCU_PLUS_SDK_PATH}";
+const ICSS_TIMESYNC_PATH = industrialCommsPathExists
+    ? SDK_PATH + "/source/networking/icss_timesync"
+    : SDK_PATH + "/source/networking/icss_emac_lld/icss_timesync";
 
 const files = {
     common: [
@@ -17,7 +20,8 @@ const files = {
     ],
 };
 
-const includes = {
+// Industrial Comms SDK does not call addOsIncludes(), so FreeRTOS paths must be explicit
+const includes_ind_comms = {
     common: [
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/FreeRTOS-Kernel/include",
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/portable/TI_ARM_CLANG/ARM_CR5F",
@@ -25,9 +29,15 @@ const includes = {
     ],
 };
 
+// MCU+ SDK calls addOsIncludes() which adds FreeRTOS paths dynamically
+const includes_mcu_plus_sdk = {
+    common: [
+    ],
+};
+
 const filedirs = {
     common: [
-        SDK_PATH + "/source/networking/icss_timesync",
+        ICSS_TIMESYNC_PATH,
     ],
 };
 
@@ -57,10 +67,7 @@ function getComponentBuildProperty(buildOption) {
     let build_property = {};
 
     build_property.files = files;
-    if (industrialCommsPathExists)
-    {
-        build_property.includes = includes;
-    }
+    build_property.includes = industrialCommsPathExists ? includes_ind_comms : includes_mcu_plus_sdk;
     build_property.filedirs = filedirs;
     build_property.cflags = cflags;
 

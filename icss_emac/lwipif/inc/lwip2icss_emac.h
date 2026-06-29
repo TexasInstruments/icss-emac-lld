@@ -59,7 +59,7 @@ extern "C" {
 #include <kernel/dpl/DebugP.h>
 
 /* Project dependency headers */
-#include <networking/icss_emac/icss_emac.h>
+#include "../../icss_emac.h"
 
 /* ========================================================================== */
 /*                                 Macros                                     */
