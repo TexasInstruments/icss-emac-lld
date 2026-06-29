@@ -6,6 +6,9 @@ let device = "am263x";
 // If ../../../industrial_comms is exist, use ${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}; otherwise fall back to ${MCU_PLUS_SDK_PATH}
 const industrialCommsPathExists = fs.existsSync(path.resolve(__dirname, "../../../industrial_comms"));
 const SDK_PATH = industrialCommsPathExists ? "${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}" : "${MCU_PLUS_SDK_PATH}";
+const ICSS_EMAC_PATH = industrialCommsPathExists
+    ? SDK_PATH + "/source/networking/icss_emac"
+    : SDK_PATH + "/source/networking/icss_emac_lld/icss_emac";
 
 const files = {
     common: [
@@ -36,9 +39,9 @@ const includes_freertos_r5f = {
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/FreeRTOS-Kernel/include",
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/portable/TI_ARM_CLANG/ARM_CR5F",
         "${MCU_PLUS_SDK_PATH}/source/kernel/freertos/config/am263x/r5f",
-        SDK_PATH + "/source/networking/icss_emac/firmware/icss_dual_mac",
-        SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch",
-        SDK_PATH + "/source/networking/icss_emac/firmware/source",
+        ICSS_EMAC_PATH + "/firmware/icss_dual_mac",
+        ICSS_EMAC_PATH + "/firmware/icss_switch",
+        ICSS_EMAC_PATH + "/firmware/source",
         "${MCU_PLUS_SDK_PATH}/test/unity/",
     ],
 };
@@ -103,29 +106,29 @@ const lnkfiles = {
 
 //Need to change the location PRU header files
 const cc_postBuildSteps_pru0 = [
-    "$(CG_TOOL_ROOT)/bin/hexpru " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-cc_icss_m0_pru0_fw_ti-pru-cgt.out;",
+    "$(CG_TOOL_ROOT)/bin/hexpru " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-cc_icss_m0_pru0_fw_ti-pru-cgt.out;",
     "${MCU_PLUS_SDK_PATH}/tools/bin2header/bin2header.exe switch_am263x-cc_icss_m0_pru0_fw_ti-pru-cgt.b00 PRU0_bin.h PRU0_b00 4;",
-    "cp PRU0_bin.h " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii;",
+    "cp PRU0_bin.h " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii;",
 
 ];
 
 const cc_postBuildSteps_pru1 = [
-    "$(CG_TOOL_ROOT)/bin/hexpru " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-cc_icss_m0_pru1_fw_ti-pru-cgt.out;",
+    "$(CG_TOOL_ROOT)/bin/hexpru " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-cc_icss_m0_pru1_fw_ti-pru-cgt.out;",
     "${MCU_PLUS_SDK_PATH}/tools/bin2header/bin2header.exe switch_am263x-cc_icss_m0_pru1_fw_ti-pru-cgt.b00 PRU1_bin.h PRU1_b00 4;",
-    "cp PRU1_bin.h " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii;",
+    "cp PRU1_bin.h " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii;",
 ];
 
 const lp_postBuildSteps_pru0 = [
-    "$(CG_TOOL_ROOT)/bin/hexpru " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-lp_icss_m0_pru0_fw_ti-pru-cgt.out;",
+    "$(CG_TOOL_ROOT)/bin/hexpru " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-lp_icss_m0_pru0_fw_ti-pru-cgt.out;",
     "${MCU_PLUS_SDK_PATH}/tools/bin2header/bin2header.exe switch_am263x-lp_icss_m0_pru0_fw_ti-pru-cgt.b00 PRU0_bin.h PRU0_b00 4;",
-    "cp PRU0_bin.h " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii;",
+    "cp PRU0_bin.h " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii;",
 
 ];
 
 const lp_postBuildSteps_pru1 = [
-    "$(CG_TOOL_ROOT)/bin/hexpru " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-lp_icss_m0_pru1_fw_ti-pru-cgt.out;",
+    "$(CG_TOOL_ROOT)/bin/hexpru " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii/icss_emac_hexpru.cmd switch_am263x-lp_icss_m0_pru1_fw_ti-pru-cgt.out;",
     "${MCU_PLUS_SDK_PATH}/tools/bin2header/bin2header.exe switch_am263x-lp_icss_m0_pru1_fw_ti-pru-cgt.b00 PRU1_bin.h PRU1_b00 4;",
-    "cp PRU1_bin.h " + SDK_PATH + "/source/networking/icss_emac/firmware/icss_switch/mii;",
+    "cp PRU1_bin.h " + ICSS_EMAC_PATH + "/firmware/icss_switch/mii;",
 ];
 
 const buildOptionCombos = [

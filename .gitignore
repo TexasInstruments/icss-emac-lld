@@ -29,7 +29,6 @@ ccs_projects/
 generated/
 __pycache__/
 !*boardcfg_*.bin
-makefile*
 ti-arm-clang/
 ti-arm-cgt/
 gcc-armv7/

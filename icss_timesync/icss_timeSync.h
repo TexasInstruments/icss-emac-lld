@@ -44,7 +44,7 @@ extern "C"
 /* ========================================================================== */
 #include <stdlib.h>
 #include <math.h>
-#include <networking/icss_emac/icss_emac.h>
+#include "../icss_emac/icss_emac.h"
 #include "icss_timeSyncApi.h"
 
 /* ========================================================================== */

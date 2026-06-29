@@ -38,7 +38,7 @@
 /* ========================================================================== */
 
 #include <string.h>
-#include <networking/icss_emac/icss_emac.h>
+#include "../icss_emac.h"
 
 #ifdef __cplusplus
 extern "C" {

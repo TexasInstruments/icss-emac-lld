@@ -38,7 +38,7 @@
 /* ========================================================================== */
 
 #include <stdbool.h>
-#include <networking/icss_emac/icss_emac.h>
+#include "../icss_emac.h"
 #include <drivers/hw_include/hw_types.h>
 #include "icss_emac_learning.h"
 #include "icss_emac_statistics.h"
