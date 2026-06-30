@@ -168,7 +168,7 @@ static inline void ICSS_EMAC_memcpyLocal(void *dst, const void *src, size_t len)
 static inline void ICSS_EMAC_portFlush(ICSS_EMAC_Handle icssEmacHandle, uint8_t portNumber);
 
 /* Local function for disabling or enabling the Special Unicast MAC address handling feature and writing the required MAC address. It is called from the IOCTL */
-static inline int32_t ICSS_EMAC_handleSpecialUnicastMACAddress(ICSS_EMAC_Handle icssEmacHandle, uint8_t portNo, uint8_t enableFeature, uint8_t *macAddress);
+static inline int32_t ICSS_EMAC_handleSpecialUnicastMACAddress(ICSS_EMAC_Handle icssEmacHandle, uint8_t enableFeature, uint8_t *macAddress);
 
 /* Local function to disable/enable Port forwarding functionality. */
 static inline int32_t ICSS_EMAC_configPortFwdState(ICSS_EMAC_Handle icssEmacHandle, uint8_t portNo, uint8_t portFwdState);
@@ -778,10 +778,10 @@ int32_t ICSS_EMAC_ioctl(ICSS_EMAC_Handle icssEmacHandle,
             switch(ioctlCmd->command)
             {
                 case ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_DISABLE_CMD:
-                    retVal = ICSS_EMAC_handleSpecialUnicastMACAddress(icssEmacHandle, portNo, ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_DISABLE_CMD, (uint8_t *)ioctlData);
+                    retVal = ICSS_EMAC_handleSpecialUnicastMACAddress(icssEmacHandle, ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_DISABLE_CMD, (uint8_t *)ioctlData);
                     break;
                 case ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_ENABLE_CMD:
-                    retVal = ICSS_EMAC_handleSpecialUnicastMACAddress(icssEmacHandle, portNo, ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_ENABLE_CMD, (uint8_t *)ioctlData);
+                    retVal = ICSS_EMAC_handleSpecialUnicastMACAddress(icssEmacHandle, ICSS_EMAC_IOCTL_SPECIAL_UNICAST_MAC_CTRL_ENABLE_CMD, (uint8_t *)ioctlData);
                     break;
                 default:
                     retVal = SystemP_FAILURE;
@@ -2811,62 +2811,21 @@ static inline void ICSS_EMAC_portFlush(ICSS_EMAC_Handle icssEmacHandle, uint8_t 
     }
 }
 
-static inline int32_t ICSS_EMAC_handleSpecialUnicastMACAddress(ICSS_EMAC_Handle icssEmacHandle, uint8_t portNo, uint8_t enableFeature, uint8_t *macAddress)
+static inline int32_t ICSS_EMAC_handleSpecialUnicastMACAddress(ICSS_EMAC_Handle icssEmacHandle, uint8_t enableFeature, uint8_t *macAddress)
 {
     int32_t                     retVal = SystemP_FAILURE;
-    ICSS_EMAC_FwStaticMmap      *pStaticMMap = NULL;
+    ICSS_EMAC_FwStaticMmap      *pStaticMMap = (&((ICSS_EMAC_Object *)icssEmacHandle->object)->fwStaticMMap);
+    uint32_t                    temp_addr = 0U;
     volatile uint8_t            *specialUnicastMACAddressPtr = NULL;
     volatile uint8_t            *specialUnicastMACAddressFeatureEnablePtr = NULL;
-    PRUICSS_Handle              pruicssHandle = NULL;
-    PRUICSS_HwAttrs const       *pruicssHwAttrs = NULL;
+    PRUICSS_Handle              pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
+    PRUICSS_HwAttrs const       *pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
 
-    if ((icssEmacHandle == NULL) || (icssEmacHandle->object == NULL) || (icssEmacHandle->attrs == NULL))
-    {
-        return retVal;
-    }
+    temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->specialUnicastMACAddrOffset);
+    specialUnicastMACAddressPtr = (uint8_t*)(temp_addr);
 
-    pStaticMMap   = (&((ICSS_EMAC_Object *)icssEmacHandle->object)->fwStaticMMap);
-    pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
-
-    if ((pruicssHandle == NULL) || (pruicssHandle->hwAttrs == NULL))
-    {
-        return retVal;
-    }
-
-    pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
-
-    /* Select DRAM base:
-     * SWITCH mode: firmware (TWO_PORT_CFG) always reads from PRU1 DRAM → always write to pru1DramBase
-     * DUAL_EMAC mode: each PRU reads its own DRAM → Port 1 → DRAM0, Port 2 → DRAM1
-     */
-    uint8_t  portMask = ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->portMask;
-    uint32_t dramBase;
-
-    if (portMask == ICSS_EMAC_MODE_SWITCH)
-    {
-        dramBase = pruicssHwAttrs->pru1DramBase;
-    }
-    else if (portNo == ICSS_EMAC_PORT_1)
-    {
-        dramBase = pruicssHwAttrs->pru0DramBase;
-    }
-    else if (portNo == ICSS_EMAC_PORT_2)
-    {
-        dramBase = pruicssHwAttrs->pru1DramBase;
-    }
-    else
-    {
-        return retVal;
-    }
-
-    specialUnicastMACAddressPtr        = (uint8_t*)(dramBase + pStaticMMap->specialUnicastMACAddrOffset);
-    specialUnicastMACAddressFeatureEnablePtr = (uint8_t*)(dramBase + pStaticMMap->specialUnicastMACAddressFeatureEnableOffset);
-
-    /* Check if special unicast MAC feature is configured in firmware */
-    if (pStaticMMap->specialUnicastMACAddrOffset == 0 ||
-        pStaticMMap->specialUnicastMACAddressFeatureEnableOffset == 0) {
-        return retVal;
-    }
+    temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->specialUnicastMACAddressFeatureEnableOffset);
+    specialUnicastMACAddressFeatureEnablePtr = (uint8_t*)(temp_addr);
 
     if(!enableFeature)
     {
@@ -2879,10 +2838,6 @@ static inline int32_t ICSS_EMAC_handleSpecialUnicastMACAddress(ICSS_EMAC_Handle 
     }
     else
     {
-        if (macAddress == NULL)
-        {
-            return retVal;
-        }
         /* Special Unicast MAC Address feature is enabled */
         *(specialUnicastMACAddressFeatureEnablePtr) = 1;
         /* Write back the special unicast MAC Address */
