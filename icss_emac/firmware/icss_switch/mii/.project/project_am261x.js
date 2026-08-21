@@ -3,12 +3,10 @@ let fs = require('fs');
 
 let device = "am261x";
 
-// If ../../../industrial_comms is exist, use ${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}; otherwise fall back to ${MCU_PLUS_SDK_PATH}
-const industrialCommsPathExists = fs.existsSync(path.resolve(__dirname, "../../../industrial_comms"));
+// If ../../../../../../../industrial_comms is exist, use ${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}; otherwise fall back to ${MCU_PLUS_SDK_PATH}
+const industrialCommsPathExists = fs.existsSync(path.resolve(__dirname, "../../../../../../../industrial_comms"));
 const SDK_PATH = industrialCommsPathExists ? "${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}" : "${MCU_PLUS_SDK_PATH}";
-const ICSS_EMAC_PATH = industrialCommsPathExists
-    ? SDK_PATH + "/source/networking/icss_emac_lld/icss_emac"
-    : SDK_PATH + "/source/networking/icss_emac_lld/icss_emac";
+const ICSS_EMAC_PATH = SDK_PATH + "/source/networking/icss_emac_lld/icss_emac";
 
 const files = {
     common: [

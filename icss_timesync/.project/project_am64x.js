@@ -6,9 +6,7 @@ let device = "am64x";
 // If ../../../../industrial_comms is exist, use ${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}; otherwise fall back to ${MCU_PLUS_SDK_PATH}
 const industrialCommsPathExists = fs.existsSync(path.resolve(__dirname, "../../../../industrial_comms"));
 const SDK_PATH = industrialCommsPathExists ? "${INDUSTRIAL_COMMUNICATIONS_SDK_PATH}" : "${MCU_PLUS_SDK_PATH}";
-const ICSS_TIMESYNC_PATH = industrialCommsPathExists
-    ? SDK_PATH + "/source/networking/icss_emac_lld/icss_timesync"
-    : SDK_PATH + "/source/networking/icss_emac_lld/icss_timesync";
+const ICSS_TIMESYNC_PATH = SDK_PATH + "/source/networking/icss_emac_lld/icss_timesync";
 
 const files = {
     common: [
