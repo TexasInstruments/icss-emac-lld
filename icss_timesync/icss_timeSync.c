@@ -1069,7 +1069,8 @@ void TimeSync_processPTPFrame(TimeSync_ParamsHandle_t timeSyncHandle,
                         timeSyncHandle->stackParams.ptpGeneralSize - SRC_DST_MAC_SIZE);
                 }
             }
-            else if(timeSyncHandle->stackParams.ptpGeneralSize <= (ICSS_EMAC_MAXMTU))
+            else if((timeSyncHandle->stackParams.ptpGeneralSize > 0U) &&
+                    (timeSyncHandle->stackParams.ptpGeneralSize <= (ICSS_EMAC_MAXMTU)))
             {
                 memcpy(timeSyncHandle->stackParams.ptpGeneralFrame, pktBuffer,
                        timeSyncHandle->stackParams.ptpGeneralSize);
