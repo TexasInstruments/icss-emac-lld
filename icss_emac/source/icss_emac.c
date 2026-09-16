@@ -1218,22 +1218,22 @@ int32_t ICSS_EMAC_txPacket(const ICSS_EMAC_TxArgument *txArg, void *userArg)
     }
     else
     {
-		if (portNumber == ICSS_EMAC_PORT_1)
-		{
+        if (portNumber == ICSS_EMAC_PORT_1)
+        {
             ret1 = ICSS_EMAC_txPacketEnqueue(icssEmacHandle,
                                             txArg->srcAddress,
                                             portNumber,
                                             queuePriority,
                                             lengthOfPacket);
-		}
-		else
-		{
-			ret2 = ICSS_EMAC_txPacketEnqueue(icssEmacHandle,
+        }
+        else if (portNumber == ICSS_EMAC_PORT_2)
+        {
+            ret2 = ICSS_EMAC_txPacketEnqueue(icssEmacHandle,
                                             txArg->srcAddress,
                                             portNumber,
                                             queuePriority,
                                             lengthOfPacket);
-		}
+        }
     }
 
     return ((ret2 << 16) | (ret1 & 0xFFFF));
@@ -1980,8 +1980,8 @@ int32_t ICSS_EMAC_rxPktInfo2(ICSS_EMAC_Handle   icssEmacHandle,
                     if(((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->pingPong == ICSS_EMAC_SCAN_PORT1_HIGH_FIRST)
                     {
                         /*Scan all four queues but High priority port 1 queue then port 2 high priority first and i.e., 0 and 2
-		                *Then scan Low Priority port 1 and Low Priority port 2*/
-			            PrioQueue[0] = (uint8_t)ICSS_EMAC_QUEUE1; /*Port 1 High Priority*/
+                        *Then scan Low Priority port 1 and Low Priority port 2*/
+                        PrioQueue[0] = (uint8_t)ICSS_EMAC_QUEUE1; /*Port 1 High Priority*/
                         PrioQueue[1] = (uint8_t)ICSS_EMAC_QUEUE3; /*Port 2 High Priority*/
                         PrioQueue[2] = (uint8_t)ICSS_EMAC_QUEUE2; /*Port 1 Low Priority*/
                         PrioQueue[3] = (uint8_t)ICSS_EMAC_QUEUE4; /*Port 2 Low Priority*/
@@ -1991,7 +1991,7 @@ int32_t ICSS_EMAC_rxPktInfo2(ICSS_EMAC_Handle   icssEmacHandle,
                     else
                     {
                         /*Scan all four queues but High priority port 2 queue then port 1 high priority first and i.e., 2 and 0
-		                *Then scan Low Priority port 1 and Low Priority port 2*/
+                        *Then scan Low Priority port 1 and Low Priority port 2*/
                         PrioQueue[0] = (uint8_t)ICSS_EMAC_QUEUE3; /*Port 2 High Priority*/
                         PrioQueue[1] = (uint8_t)ICSS_EMAC_QUEUE1; /*Port 1 High Priority*/
                         PrioQueue[2] = (uint8_t)ICSS_EMAC_QUEUE4; /*Port 2 Low Priority*/
@@ -2150,7 +2150,7 @@ int32_t ICSS_EMAC_rxPktInfo2(ICSS_EMAC_Handle   icssEmacHandle,
             {
                 break;
             }
-	        i++;
+            i++;
 #endif
         }
 
