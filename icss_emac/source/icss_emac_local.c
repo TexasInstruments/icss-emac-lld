@@ -1687,60 +1687,60 @@ void ICSS_EMAC_initLinkState(ICSS_EMAC_Handle   icssEmacHandle,
     PRUICSS_Handle          pruicssHandle = ((ICSS_EMAC_Object *)icssEmacHandle->object)->pruicssHandle;
     PRUICSS_HwAttrs const   *pruicssHwAttrs = (PRUICSS_HwAttrs const *)(pruicssHandle->hwAttrs);
 
-    if (interfaceId < ICSS_EMAC_MAX_PORTS_PER_INSTANCE)
+    /* Check for the interface id upper bound */ 
+    DebugP_assert(interfaceId < ICSS_EMAC_MAX_PORTS_PER_INSTANCE);
+    
+    pStaticMMap = &((ICSS_EMAC_Object *)icssEmacHandle->object)->fwStaticMMap;
+
+    linkStatus = 0;
+    retVal = MDIO_phyLinkStatus(pruicssHwAttrs->miiMdioRegBase,
+                                (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs))->phyAddr[interfaceId]);
+    if (retVal == SystemP_SUCCESS)
+        linkStatus = 1;
+
+    if (linkStatus)
     {
-            pStaticMMap = &((ICSS_EMAC_Object *)icssEmacHandle->object)->fwStaticMMap;
-
-            linkStatus = 0;
-            retVal = MDIO_phyLinkStatus(pruicssHwAttrs->miiMdioRegBase,
-                                        (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs))->phyAddr[interfaceId]);
-            if (retVal == SystemP_SUCCESS)
-                linkStatus = 1;
-
-            if (linkStatus)
+        portVal = ICSS_EMAC_IOCTL_PORT_CTRL_ENABLE;
+        ioctlParams.ioctlVal = &portVal;
+        if (portNo == ICSS_EMAC_PORT_1)
+        {
+            ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, portNo, &ioctlParams);
+            temp_addr = (pruicssHwAttrs->pru0DramBase + pStaticMMap->portStatusOffset);
+        }
+        else if (portNo == ICSS_EMAC_PORT_2)
+        {
+            ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, portNo, &ioctlParams);
+            temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->portStatusOffset);
+        }
+        /* switch use case */
+        else
+        {
+            /* ICSS_EMAC_PORT_1 of switch */
+            if (interfaceId == 0U)
             {
-                portVal = ICSS_EMAC_IOCTL_PORT_CTRL_ENABLE;
-                ioctlParams.ioctlVal = &portVal;
-                if (portNo == ICSS_EMAC_PORT_1)
-                {
-                    ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, portNo, &ioctlParams);
-                    temp_addr = (pruicssHwAttrs->pru0DramBase + pStaticMMap->portStatusOffset);
-                }
-                else if (portNo == ICSS_EMAC_PORT_2)
-                {
-                    ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, portNo, &ioctlParams);
-                    temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->portStatusOffset);
-                }
-                /* switch use case */
-                else
-                {
-                    /* ICSS_EMAC_PORT_1 of switch */
-                    if (interfaceId == 0U)
-                    {
-                        ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, ICSS_EMAC_PORT_1, &ioctlParams);
-                        temp_addr = (pruicssHwAttrs->pru0DramBase + pStaticMMap->portStatusOffset);
-                    }
-                    /* ICSS_EMAC_PORT_2 of switch */
-                    else if (interfaceId == 1U)
-                    {
-                        ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, ICSS_EMAC_PORT_2, &ioctlParams);
-                        temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->portStatusOffset);
-                    }
-                }
-                if (temp_addr != 0U)
-                {
-                    portStatusPtr = (uint8_t*)(temp_addr);
-                    *(portStatusPtr) = ICSS_EMAC_PORT_LINK_MASK;
-                }
-
-                ((ICSS_EMAC_Object *)icssEmacHandle->object)->linkStatus[interfaceId] = 1U;
-                ((ICSS_EMAC_Object *)icssEmacHandle->object)->prevlinkStatus[interfaceId] = 0U;
+                ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, ICSS_EMAC_PORT_1, &ioctlParams);
+                temp_addr = (pruicssHwAttrs->pru0DramBase + pStaticMMap->portStatusOffset);
             }
-            else
+            /* ICSS_EMAC_PORT_2 of switch */
+            else if (interfaceId == 1U)
             {
-                ((ICSS_EMAC_Object *)icssEmacHandle->object)->linkStatus[interfaceId] = 0U;
-                ((ICSS_EMAC_Object *)icssEmacHandle->object)->prevlinkStatus[interfaceId] = 0U;
+                ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, ICSS_EMAC_PORT_2, &ioctlParams);
+                temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->portStatusOffset);
             }
+        }
+
+        /* check the physical address to ensure that the temp_addr has been populated correctly */
+        DebugP_assert(temp_addr != 0U);
+        portStatusPtr = (uint8_t*)(temp_addr);
+        *(portStatusPtr) = ICSS_EMAC_PORT_LINK_MASK;
+
+        ((ICSS_EMAC_Object *)icssEmacHandle->object)->linkStatus[interfaceId] = 1U;
+        ((ICSS_EMAC_Object *)icssEmacHandle->object)->prevlinkStatus[interfaceId] = 0U;
+    }
+    else
+    {
+        ((ICSS_EMAC_Object *)icssEmacHandle->object)->linkStatus[interfaceId] = 0U;
+        ((ICSS_EMAC_Object *)icssEmacHandle->object)->prevlinkStatus[interfaceId] = 0U;
     }
 }
 
