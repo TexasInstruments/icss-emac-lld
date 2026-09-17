@@ -325,7 +325,7 @@ void ICSS_EMAC_calcPort1BufferOffset(ICSS_EMAC_Handle icssEmacHandle,
 
 #ifdef BUILD_HSR_PRP_MII
     bdOffsets[ICSS_EMAC_QUEUE16] = p0Q16BdOffset;/* To avoid "variable unused" warning in case of "treat warning as an error" build*/
-    bdOffsets[ICSS_EMAC_QUEUE1] =p0Q3BdOffset + pDynamicMMap->rxHostQueueSize[ICSS_EMAC_QUEUE16] * ICSS_EMAC_DEFAULT_FW_BD_SIZE;
+    bdOffsets[ICSS_EMAC_QUEUE1] = p0Q3BdOffset + pDynamicMMap->rxHostQueueSize[ICSS_EMAC_QUEUE16] * ICSS_EMAC_DEFAULT_FW_BD_SIZE;
 #else
     bdOffsets[ICSS_EMAC_QUEUE1] = p0Q16BdOffset + pDynamicMMap->rxHostQueueSize[ICSS_EMAC_QUEUE16] * ICSS_EMAC_DEFAULT_FW_BD_SIZE;
 #endif
@@ -472,12 +472,12 @@ void ICSS_EMAC_clearStatistics(ICSS_EMAC_Handle icssEmacHandle)
     ICSS_EMAC_PortParams *sPort;
 
     uint32_t i, j;
-    for (j=0U; j<3U; j++)
+    for (j = 0U; j<3U; j++)
     {
         sPort = &(((ICSS_EMAC_Object *)icssEmacHandle->object)->switchPort[j]);
         sPort->errCount = 0U;
         sPort->rawCount = 0U;
-        for (i=0U; i<ICSS_EMAC_NUMQUEUES; i++)
+        for (i = 0U; i<ICSS_EMAC_NUMQUEUES; i++)
         {
             sPort->queue[i].qStat.errCount = 0U;
             sPort->queue[i].qStat.rawCount = 0U;
@@ -577,7 +577,7 @@ uint8_t ICSS_EMAC_switchConfig(ICSS_EMAC_Handle icssEmacHandle)
     uint8_t                 *pTemp8;
     int32_t                 i;
     ICSS_EMAC_IoctlCmd      ioctlParams;
-    uint8_t                 portVal=0;
+    uint8_t                 portVal = 0;
 
     uint8_t                 *charPtr1;
     uint8_t                 *charPtr2;
@@ -901,7 +901,7 @@ uint8_t ICSS_EMAC_switchConfig(ICSS_EMAC_Handle icssEmacHandle)
     temp_addr = (dataRAM1BaseAddr + pStaticMMap->interfaceMacAddrOffset);
     pTemp8 = (uint8_t *)(temp_addr);
 
-    for (i=0; i<6; i++)
+    for (i = 0; i < 6; i++)
     {
         ifMAC[i] = (((ICSS_EMAC_Object *)icssEmacHandle->object)->macId[i]);
         *charPtr1 = ifMAC[i];
@@ -1453,7 +1453,7 @@ uint8_t ICSS_EMAC_macConfig(uint8_t portNum, ICSS_EMAC_Handle icssEmacHandle)
     ICSS_EMAC_IoctlCmd      ioctlParams;
     uint8_t                 portVal = 0;
     uint16_t                *pTemp16;
-    uint8_t                 *pTemp8=NULL;
+    uint8_t                 *pTemp8 = NULL;
     uint8_t                 i;
     uint32_t                bufferOffsets[ICSS_EMAC_NUMQUEUES];
     uint32_t                bdOffsets[ICSS_EMAC_NUMQUEUES];
@@ -1480,7 +1480,7 @@ uint8_t ICSS_EMAC_macConfig(uint8_t portNum, ICSS_EMAC_Handle icssEmacHandle)
         pTemp8 = (uint8_t *)(temp_addr);
     }
 
-    for (i=0; i<6U; i++)
+    for (i = 0; i < 6U; i++)
     {
         ifMAC[i] = (((ICSS_EMAC_Object *)icssEmacHandle->object)->macId[i]);
         if (pTemp8 != NULL)
@@ -1715,13 +1715,13 @@ void ICSS_EMAC_initLinkState(ICSS_EMAC_Handle   icssEmacHandle,
                 else
                 {
                     /* ICSS_EMAC_PORT_1 of switch */
-                    if (interfaceId ==0U)
+                    if (interfaceId == 0U)
                     {
                         ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, ICSS_EMAC_PORT_1, &ioctlParams);
                         temp_addr = (pruicssHwAttrs->pru0DramBase + pStaticMMap->portStatusOffset);
                     }
                     /* ICSS_EMAC_PORT_2 of switch */
-                    else if (interfaceId ==1U)
+                    else if (interfaceId == 1U)
                     {
                         ICSS_EMAC_ioctl(icssEmacHandle, ICSS_EMAC_IOCTL_PORT_CTRL, ICSS_EMAC_PORT_2, &ioctlParams);
                         temp_addr = (pruicssHwAttrs->pru1DramBase + pStaticMMap->portStatusOffset);
@@ -1907,14 +1907,14 @@ void ICSS_EMAC_mdioIntrDisableSwitch(uint8_t portNum,
     uint32_t                phyAddr = (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs))->phyAddr[0];
 
     /* TODO: Add MDIO API for this*/
-    phySel=phyAddr;
+    phySel = phyAddr;
     phySel &=  ((uint8_t)~(0x40U));
     HW_WR_REG32(baseAddr,phySel);
 
     baseAddr = pruicssHwAttrs->miiMdioRegBase + CSL_MDIO_USER_PHY_SEL_REG(portNum);
     phyAddr = (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs))->phyAddr[1];
 
-    phySel=phyAddr;
+    phySel = phyAddr;
     phySel &=  ((uint8_t)~(0x40U));
     HW_WR_REG32(baseAddr,phySel);
 }
@@ -1929,7 +1929,7 @@ void ICSS_EMAC_mdioIntrDisable(uint8_t portNum,
     uint32_t                phyAddr = (((ICSS_EMAC_Attrs *)icssEmacHandle->attrs))->phyAddr[0];
 
     /* TODO: Add MDIO API for this*/
-    phySel=phyAddr;
+    phySel = phyAddr;
     phySel &=  ((uint8_t)~(0x40U));
     HW_WR_REG32(baseAddr,phySel);
 }
@@ -1983,7 +1983,7 @@ int32_t ICSS_EMAC_validateFeatureSet(ICSS_EMAC_Handle icssEmacHandle,
         /* Only check the feature set field if fw release settings are non-zero implying they are valid*/
         if ((icssFwRelease1 != 0U) && (icssFwRelease2 != 0U))
         {
-            if (0U==(icssFwFeatureSet & featureCtrl))
+            if (0U == (icssFwFeatureSet & featureCtrl))
             {
                 ret = SystemP_FAILURE;
             }
@@ -2000,7 +2000,7 @@ int32_t ICSS_EMAC_validateFeatureSet(ICSS_EMAC_Handle icssEmacHandle,
             /* Only check the feature set field if fw release settings are non-zero implying they are valid*/
             if ((icssFwRelease1 != 0U) && (icssFwRelease2 != 0U))
             {
-                if (0U==(icssFwFeatureSet & featureCtrl))
+                if (0U == (icssFwFeatureSet & featureCtrl))
                 {
                     ret = SystemP_FAILURE;
                 }
@@ -2016,7 +2016,7 @@ int32_t ICSS_EMAC_validateFeatureSet(ICSS_EMAC_Handle icssEmacHandle,
         /* Only check the feature set field if fw release settings are non-zero implying they are valid*/
         if ((icssFwRelease1 != 0U) && (icssFwRelease2 != 0U))
         {
-            if (0U==(icssFwFeatureSet & featureCtrl))
+            if (0U == (icssFwFeatureSet & featureCtrl))
             {
                 ret = SystemP_FAILURE;
             }
@@ -2031,7 +2031,7 @@ int32_t ICSS_EMAC_validateFeatureSet(ICSS_EMAC_Handle icssEmacHandle,
         /* Only check the feature set field if fw release settings are non-zero implying they are valid*/
         if ((icssFwRelease1 != 0U) && (icssFwRelease2 != 0U))
         {
-            if (0U==(icssFwFeatureSet & featureCtrl))
+            if (0U == (icssFwFeatureSet & featureCtrl))
             {
                 ret = SystemP_FAILURE;
             }

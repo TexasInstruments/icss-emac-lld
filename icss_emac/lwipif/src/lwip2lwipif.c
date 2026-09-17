@@ -247,7 +247,7 @@ static void LWIPIF_LWIP_EMAC_poll(void *arg0)
             /* Periodic Function to update Link status */
             Lwip2Emac_periodicFxn(hLwip2Emac);
 
-            if (!(hLwip2Emac->linkIsUp == (netif->flags & 0x04U)>>2))
+            if (!(hLwip2Emac->linkIsUp == (netif->flags & 0x04U) >> 2))
             {
                 if (hLwip2Emac->linkIsUp)
                 {

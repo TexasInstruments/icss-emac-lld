@@ -931,7 +931,7 @@ int32_t ICSS_EMAC_rxPktGet(ICSS_EMAC_RxArgument *rxArg, void *userArg)
         rd_buffer_l3_addr = ((((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr) + temp_var1 + temp_var2);
     }
     /* Take out the port number - it may have changed */
-    rxArg->port = (0x00030000U & rd_buf_desc)>>16;
+    rxArg->port = (0x00030000U & rd_buf_desc) >> 16;
 
     temp_addr = (rd_buffer_l3_addr + 6U);
     srcMacId = (uint8_t*)(temp_addr);
@@ -939,7 +939,7 @@ int32_t ICSS_EMAC_rxPktGet(ICSS_EMAC_RxArgument *rxArg, void *userArg)
 
     rd_packet_length = ((uint16_t)((0x1ffc0000U & rd_buf_desc) >> 18));
 
-    size = (rd_packet_length >>2);
+    size = (rd_packet_length >> 2);
     if ( (rd_packet_length & 0x00000003U) != 0U )
     {
         size = size + 1u;
@@ -1158,7 +1158,7 @@ int32_t ICSS_EMAC_txPacket(const ICSS_EMAC_TxArgument *txArg, void *userArg)
     uint8_t             trigTx1;
     uint8_t             trigTx2;
     ICSS_EMAC_Handle    icssEmacHandle = txArg->icssEmacHandle;
-    uint8_t             portNumber= txArg->portNumber;
+    uint8_t             portNumber = txArg->portNumber;
     uint8_t             queuePriority = txArg->queuePriority;
     uint16_t            lengthOfPacket = txArg->lengthOfPacket;
 
@@ -1369,7 +1369,7 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
     if (lengthOfPacket < ETHERNET_FRAME_SIZE_60)
     {
         original_length_of_packet = (uint16_t)lengthOfPacket;
-        packet_min_size_padding =1U;
+        packet_min_size_padding = 1U;
         lengthOfPacket = ETHERNET_FRAME_SIZE_60;
     }
     else
@@ -1540,7 +1540,7 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
     if (queue_wr_ptr == queue_rd_ptr)
     {
         /*Check for wrap around */
-        if (wrk_queue_wr_ptr >=  size)
+        if (wrk_queue_wr_ptr >= size)
         {
             wrk_queue_wr_ptr = (wrk_queue_wr_ptr % size);
             /*Add offset as queue doesn't start from 0. */
@@ -1550,7 +1550,7 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
     else if (queue_wr_ptr > queue_rd_ptr)
     {
         /*Check for wrap around */
-        if (wrk_queue_wr_ptr >=  size)
+        if (wrk_queue_wr_ptr >= size)
         {
             wrk_queue_wr_ptr = (wrk_queue_wr_ptr % size);
             wrk_queue_wr_ptr = wrk_queue_wr_ptr + txQueue->buffer_desc_offset;
@@ -1625,7 +1625,7 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
                 /* Copy the valid packet data first and then Pad with zero's.  */
                 ICSS_EMAC_memcpyLocal((int32_t*)(temp_addr), (int32_t*) srcAddress, (size_t)original_length_of_packet);
                 /* Pad the remaining bytes with Zero's */
-                for (i=0; i< (num_of_bytes - original_length_of_packet); i++)
+                for (i = 0; i< (num_of_bytes - original_length_of_packet); i++)
                 {
                     temp_addr = ((((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr) + ((uint32_t)buffer_offset_computed) + original_length_of_packet + i);
                     HW_WR_REG8(temp_addr, 0);
@@ -1663,7 +1663,7 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
             if (original_length_of_packet <= num_of_bytes)
             {
                 /* Pad all the remaining bytes with Zero's */
-                for (i=0; i< new_packet_length; i++)
+                for (i = 0; i< new_packet_length; i++)
                 {
                     temp_addr = ((((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr) + ((uint32_t)buffer_offset_computed) + i);
                     HW_WR_REG8(temp_addr, 0);
@@ -1676,7 +1676,7 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
                 temp_addr = ((((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr) + ((uint32_t)buffer_offset_computed));
                 ICSS_EMAC_memcpyLocal((int32_t*)(temp_addr),(int32_t*) srcAddress, (size_t)remaining_valid_frame_data_length);
                 /*Pad the remaining bytes with Zero's */
-                for (i=0; i< (new_packet_length - remaining_valid_frame_data_length); i++)
+                for (i = 0; i < (new_packet_length - remaining_valid_frame_data_length); i++)
                 {
                     temp_addr = ((((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr) + ((uint32_t)buffer_offset_computed) + remaining_valid_frame_data_length+ i);
                     HW_WR_REG8(temp_addr, 0);
@@ -1691,12 +1691,12 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
     }
     else
     {
-        if ( packet_min_size_padding  == 1u)
+        if (packet_min_size_padding == 1u)
         {
             temp_addr = ((((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr) + ((uint32_t)buffer_offset_computed));
             ICSS_EMAC_memcpyLocal((int32_t*)(temp_addr), (int32_t*)srcAddress, (size_t)original_length_of_packet);
             /* Padd the remaining bytes with Zero's */
-            for (i=0; i< (((uint16_t)lengthOfPacket) - original_length_of_packet); i++)
+            for (i = 0; i < (((uint16_t)lengthOfPacket) - original_length_of_packet); i++)
             {
                 temp_addr = ((((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->l3OcmcBaseAddr) + ((uint32_t)buffer_offset_computed) + original_length_of_packet + i);
                 HW_WR_REG8(temp_addr, 0);
@@ -1748,7 +1748,7 @@ int32_t ICSS_EMAC_txPacketEnqueue(ICSS_EMAC_Handle  icssEmacHandle,
         /* If packet was put in collision queue then indiciate it to collision task */
         if (collision_queue_selected != 0)
         {
-            if (portNumber ==ICSS_EMAC_PORT_1)
+            if (portNumber == ICSS_EMAC_PORT_1)
             {
                 collision_status = ((uint16_t)queuePriority);
                 collision_status = (uint16_t)((collision_status) << 1);
@@ -1925,7 +1925,7 @@ int32_t ICSS_EMAC_rxPktInfo2(ICSS_EMAC_Handle   icssEmacHandle,
     uint8_t                     emacMode = 0;
     uint32_t                    temp_addr = 0U;
     uint32_t                    temp_var1 = 0U;
-    uint16_t                    shadow=0;
+    uint16_t                    shadow = 0;
     uint32_t                    rd_buffer_l3_addr;
     uint16_t                    rd_buf_desc_num;
     ICSS_EMAC_QueueParams       *rxQueue;
@@ -1973,7 +1973,7 @@ int32_t ICSS_EMAC_rxPktInfo2(ICSS_EMAC_Handle   icssEmacHandle,
                 {
                     PrioQueue[0] = (uint8_t)ICSS_EMAC_QUEUE2;
                     PrioQueue[1] = (uint8_t)ICSS_EMAC_QUEUE4;
-                    finalPrioQueue= (uint8_t)ICSS_EMAC_QUEUE4;
+                    finalPrioQueue = (uint8_t)ICSS_EMAC_QUEUE4;
                 }
                 else
                 {
@@ -2256,7 +2256,7 @@ void ICSS_EMAC_updatePhyStatus(uint8_t portNum, ICSS_EMAC_Handle icssEmacHandle)
 
     if (ICSS_EMAC_MODE_SWITCH == ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->portMask)
     {
-        index= portNum - 1U;
+        index = portNum - 1U;
     }
     else
     {
@@ -2484,7 +2484,7 @@ static inline void ICSS_EMAC_pollPkt(ICSS_EMAC_Handle icssEmacHandle)
         }
         else
         {
-            allQueuesEempty =1;
+            allQueuesEempty = 1;
         }
     }
 }
@@ -2679,7 +2679,7 @@ static inline void ICSS_EMAC_pollLink(ICSS_EMAC_Handle icssEmacHandle, uint32_t 
                                         ((ICSS_EMAC_Attrs *)icssEmacHandle->attrs)->phyAddr[0]);
             if (retVal == SystemP_SUCCESS)
                 linkStatus = 1;
-            ((ICSS_EMAC_Object *)icssEmacHandle->object)->linkStatus[0]=(uint8_t)linkStatus;
+            ((ICSS_EMAC_Object *)icssEmacHandle->object)->linkStatus[0] = (uint8_t)linkStatus;
         }
         else
         {

@@ -193,7 +193,7 @@ void ICSS_EMAC_updateRxStats(const uint8_t              *macAddr,
                              uint16_t                   protIdent,
                              ICSS_EMAC_HostStatistics   *hostStatsPtr)
 {
-    uint8_t count=0;
+    uint8_t count = 0;
     bool    prot_found = 0;
     uint8_t Bcast_mac[6] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff};
 
@@ -224,7 +224,7 @@ void ICSS_EMAC_updateRxStats(const uint8_t              *macAddr,
 
     hostStatsPtr->rxOctets += (packet_len+4U);
 
-    for (count=0; count < numImplementedProtocols; count++)
+    for (count = 0; count < numImplementedProtocols; count++)
     {
         if (protIdent == protocol_impl[count])
         {

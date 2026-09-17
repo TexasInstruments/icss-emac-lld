@@ -928,7 +928,7 @@ void TimeSync_processPTPFrame(TimeSync_ParamsHandle_t timeSyncHandle,
     uint64_t seconds = 0;
     uint64_t ptpFlags = 0;
     uint8_t domainNumber = 0;
-    uint8_t *TimeStampFromFrame =0;
+    uint8_t *TimeStampFromFrame = 0;
 
     offset = timeSyncHandle->timeSyncConfig.frame_offset;
 
@@ -1262,7 +1262,7 @@ void TimeSync_processSyncFrame(TimeSync_ParamsHandle_t timeSyncHandle,
                                             ((ICSS_EMAC_Attrs *)(timeSyncHandle->emacHandle->attrs))->phyAddr[oppPort - 1]);
     if (retVal == SystemP_SUCCESS)
         oppPortlinkStatus = 1;
-    // oppPortlinkStatus =((ICSS_EmacObject *)
+    // oppPortlinkStatus = ((ICSS_EmacObject *)
     //                      (timeSyncHandle->emacHandle)->object)->linkStatus[oppPort - 1];
 
     /*Since we are processing tagged HSR frames, we need to account for it*/

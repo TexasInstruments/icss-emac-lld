@@ -147,7 +147,7 @@ int32_t ICSS_EMAC_updateHashTable(ICSS_EMAC_Handle                 icssEmacHandl
                 break;
             }
             /*if multiple MAC ID's hash to the same bucket, timer count is used to resolve the conflict*/
-            if (oldestTimestamp <=  bucket->timerCount[i])
+            if (oldestTimestamp <= bucket->timerCount[i])
             {
                 oldestTimestamp = bucket->timerCount[i];
                 index = i;
@@ -197,7 +197,7 @@ int32_t ICSS_EMAC_purgeTable(uint8_t portNum, ICSS_EMAC_HashTable *tablePtr)
             /*make total entries to 0*/
             table->totalNumEntries = 0;
             /*Do a dirty deletion*/
-            for (i=0; i<ICSS_EMAC_LEARNING_NUMBUCKETS;i++)
+            for (i = 0; i < ICSS_EMAC_LEARNING_NUMBUCKETS; i++)
             {
                 table->entries[i].numEntries = 0;
             }
@@ -229,7 +229,7 @@ int32_t ICSS_EMAC_ageingRoutine(uint8_t portNum, ICSS_EMAC_HashTable *tablePtr)
 
         if (table->state != ICSS_EMAC_LEARNING_PORT_STATE_LOCKED)
         {
-            for (i=0; i < ICSS_EMAC_LEARNING_NUMBUCKETS; i++)
+            for (i = 0; i < ICSS_EMAC_LEARNING_NUMBUCKETS; i++)
             {
                 bucket = &(table->entries[i]);
                 size = bucket->numEntries;
@@ -381,10 +381,10 @@ int32_t ICSS_EMAC_incrementCounter(ICSS_EMAC_HashTable *tablePtr)
                 return SystemP_FAILURE; /*not allowed to make any changes in cases table is locked  */
         }
 
-        for (i=0; i<ICSS_EMAC_LEARNING_NUMBUCKETS;i++)
+        for (i = 0; i < ICSS_EMAC_LEARNING_NUMBUCKETS; i++)
         {
             bucket = &(table->entries[i]);
-            for (j=0; j < bucket->numEntries; j++)
+            for (j = 0; j < bucket->numEntries; j++)
             {
                 if (bucket->timerCount[j] <= ICSS_EMAC_LEARNING_AGEING_COUNT)
                 {

@@ -149,10 +149,10 @@ static void Lwip2Emac_initConfig(Lwip2Emac_Handle hLwip2Emac)
     }
 
      /* Init aleTicks */
-    hLwip2Emac->aleTicks=(LWIP_ICSS_ALE_AGE_OUT_TIME / 100U);
+    hLwip2Emac->aleTicks = (LWIP_ICSS_ALE_AGE_OUT_TIME / 100U);
 
      /* Init aleTimerActive */
-    hLwip2Emac->aleTimerActive=0;
+    hLwip2Emac->aleTimerActive = 0;
 }
 
 /**
@@ -436,8 +436,8 @@ void Lwip2Emac_getHandle(Lwip2Emac_Handle *AppLwipHandle)
     ICSS_EMAC_IoctlCmd ioctlParams;
 
     ICSS_EMAC_Handle icsshandle = hLwip2Emac->emacHandle;
-    ICSS_EMAC_StormPrevention* strmPreventionEnable1=NULL;
-    ICSS_EMAC_StormPrevention* strmPreventionEnable2=NULL;
+    ICSS_EMAC_StormPrevention* strmPreventionEnable1 = NULL;
+    ICSS_EMAC_StormPrevention* strmPreventionEnable2 = NULL;
 
     if (ICSS_EMAC_MODE_SWITCH == ((ICSS_EMAC_Attrs*)icsshandle->attrs)->portMask)
     {
@@ -451,7 +451,7 @@ void Lwip2Emac_getHandle(Lwip2Emac_Handle *AppLwipHandle)
             {
                 /* Ageoutnow. aleTickCount can become greater if timeout period is changed in between */
                 aleTickCount = aleTickCount + 1U;
-                if ( (aleTickCount) >=  (hLwip2Emac->aleTicks))
+                if ( (aleTickCount) >= (hLwip2Emac->aleTicks))
                 {
                     ioctlParams.command = ICSS_EMAC_LEARN_CTRL_AGEING;
                     ICSS_EMAC_ioctl(icsshandle, ICSS_EMAC_IOCTL_LEARNING_CTRL, ICSS_EMAC_PORT_1, (void*)&ioctlParams);
